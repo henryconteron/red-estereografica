@@ -1,0 +1,59 @@
+# Red estereográfica y paleoesfuerzos
+
+Herramienta web para proyectar planos y líneas en la red de Schmidt (igual área) o de Wulff (igual ángulo), con contornos de densidad y estadística de orientaciones, y para analizar fallas con estrías: ejes P y T, diedros rectos e inversión del tensor de esfuerzos reducido.
+
+Página: https://henryconteron.github.io/red-estereografica/
+
+## Qué hace
+
+**Planos y líneas**
+- Notaciones: dirección de buzamiento/buzamiento, rumbo con la regla de la mano derecha, rumbo y cuadrante (`030 45 SE`, `N30E 45SE`), dirección/inmersión o inmersión/dirección. Lee CSV, TSV, punto y coma o espacios.
+- Planos como círculos mayores, polos o ambos; hemisferio inferior.
+- Contornos de Kamb (1959) o Kamb modificado de Vollmer (1995) (exponencial o inverso lineal), en desviaciones estándar o en múltiplos de la densidad uniforme (MUD).
+- Tensor de orientación (autovectores y autovalores), índices de forma de Woodcock (1977) y de Vollmer (1990), media de Fisher (1953) con α95, círculo de mejor ajuste y eje π de un pliegue.
+- Lectura de la orientación bajo el cursor o el dedo.
+
+**Fallas y paleoesfuerzos**
+- Fallas con estría como dirección e inmersión más sentido (`N`, `I`, `D`, `S`, `+`) o como rake (Aki y Richards). La estría se proyecta sobre el plano y se avisa si está lejos de él.
+- Inversión lineal de Michael (1984) y búsqueda directa del mínimo desajuste angular (rejilla completa más Nelder–Mead).
+- Incertidumbre por remuestreo (Michael, 1987): conos del 95 % de cada eje e intervalo de Φ.
+- Φ = (σ2 − σ3)/(σ1 − σ3), índice de régimen R′ (Delvaux et al., 1997) y SHmax (Lund y Townend, 2007).
+- Ejes P y T por falla y medios (Bingham enlazado, Marrett y Allmendinger, 1990), diedros rectos (Angelier y Mechler, 1977).
+- Diagrama de Mohr normalizado, histograma de desajustes y tabla falla por falla.
+- Exporta la red en SVG o PNG, los resultados en CSV y un enlace con los datos.
+
+La pestaña **Metodología** tiene las convenciones, las ecuaciones, la verificación y las referencias.
+
+## Verificación
+
+```
+node tests/pruebas.js      # 365 pruebas, menos de 1 s (Node 18+)
+```
+
+- Polos de 40 planos idénticos a los de mplstereonet 0.6.3, y sumas de los núcleos de conteo de Kamb y de Vollmer idénticas hasta la sexta decimal (referencia en `tests/referencias/mplstereonet.json`, generada con `tests/python/comparar_mplstereonet.py`).
+- Autovalores comparados con numpy.
+- Inversión: recuperación exacta (< 0.1°, ΔΦ < 0.01) con fallas sintéticas en cinco regímenes; con ruido de 8°, el tensor verdadero queda dentro de los intervalos del remuestreo.
+- La inversión de Michael coincide con una implementación independiente en numpy (`tests/python/michael_numpy.py`, escrita desde las ecuaciones de Vavryčuk, 2014) para los cuatro conjuntos de Angelier (1990).
+- SHmax comparado con una búsqueda numérica del máximo esfuerzo horizontal.
+
+**No verificado:** los resultados para los conjuntos de Angelier (1990) no se compararon con los que publicó Angelier, porque no se pudo consultar el artículo; los datos vienen del paquete de R structr y su sentido de movimiento se interpreta como «el techo se mueve hacia la dirección escrita». Tampoco se comparó con Win-Tensor, FaultKin ni STRESSINVERSE.
+
+## Archivos
+
+```
+index.html            página
+js/geometria.js       vectores, notaciones, rake y proyecciones
+js/datos.js           lectura de planos, líneas y fallas
+js/estadistica.js     tensor de orientación, Fisher, densidad y curvas de nivel
+js/esfuerzos.js       Wallace–Bott, Michael, búsqueda directa, remuestreo, P/T, diedros, R′, SHmax
+js/dibujo.js          red en SVG, Mohr, histograma y exportación
+js/ejemplos.js        datos de ejemplo (Angelier, 1990, vía structr; sintéticos)
+js/metodologia.js     pestaña de metodología
+tests/                pruebas y referencias
+```
+
+Todo el cálculo se hace en el navegador. KaTeX (MIT) va incluido en `vendor/`.
+
+## Licencia
+
+MIT.

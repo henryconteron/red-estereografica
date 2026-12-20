@@ -1,0 +1,247 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Red estereográfica (Schmidt o Wulff) con contornos de Kamb, estadística de orientaciones y análisis de fallas con estrías: ejes P y T, diedros rectos e inversión de paleoesfuerzos (Michael, 1984, y búsqueda directa del mínimo desajuste).">
+  <title>Red estereográfica y paleoesfuerzos</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+  <header class="cabecera">
+    <div class="contenedor cab-fila">
+      <svg class="logo" viewBox="0 0 64 48" aria-hidden="true">
+        <rect width="64" height="48" fill="#f3e5d8"/>
+        <circle cx="32" cy="24" r="19" fill="#fff" stroke="#1f2328" stroke-width="1.6"/>
+        <path d="M32 5 C 20 14, 20 34, 32 43" fill="none" stroke="#2f6db5" stroke-width="1.6"/>
+        <path d="M13.5 20 C 26 26, 40 27, 50.5 20" fill="none" stroke="#9a4a17" stroke-width="1.6"/>
+        <circle cx="41" cy="31" r="2.4" fill="#b3261e"/>
+      </svg>
+      <div class="cab-texto">
+        <h1>Red estereográfica y paleoesfuerzos</h1>
+        <p class="sub">Proyecta planos y líneas en la red de Schmidt o de Wulff, con contornos de densidad y estadística de orientaciones, y analiza fallas con estrías: ejes P y T, diedros rectos e inversión del tensor de esfuerzos reducido.</p>
+      </div>
+      <details class="menu-informe">
+        <summary>Exportar</summary>
+        <div class="menu">
+          <button id="x-svg" type="button">Red de la pestaña (SVG)</button>
+          <button id="x-png" type="button">Red de la pestaña (PNG)</button>
+          <button id="x-csv" type="button">Resultados (CSV)</button>
+          <button id="x-enlace" type="button">Copiar enlace con los datos</button>
+          <button id="x-borrar" type="button" class="peligro">Volver al ejemplo inicial</button>
+          <p class="menu-nota">Los datos se guardan en este navegador.</p>
+        </div>
+      </details>
+    </div>
+    <div class="contenedor"><p class="nota-estado oculta" id="nota-estado" aria-live="polite"></p></div>
+  </header>
+
+  <nav class="pestanas" role="tablist" aria-label="Secciones">
+    <div class="contenedor">
+      <button role="tab" data-panel="red" class="activa" aria-selected="true">Planos y líneas</button>
+      <button role="tab" data-panel="fallas" aria-selected="false">Fallas y paleoesfuerzos</button>
+      <button role="tab" data-panel="metodologia" aria-selected="false">Metodología</button>
+    </div>
+  </nav>
+
+  <main class="contenedor">
+
+    <!-- ================= PLANOS Y LÍNEAS ================= -->
+    <section id="red" class="panel activo" role="tabpanel">
+      <div class="dos-col">
+        <div class="col-datos">
+          <div class="tarjeta">
+            <div class="tit-tarjeta">
+              <h2>Planos</h2>
+              <label class="campo">Ejemplo
+                <select id="r-ejemplo">
+                  <option value="">Elegir…</option>
+                  <option value="pliegue">Pliegue cilíndrico sintético (eje 040/15)</option>
+                  <option value="lineas">Lineaciones sintéticas (media 120/30)</option>
+                  <option value="vacio">Vaciar todo</option>
+                </select></label>
+            </div>
+            <div class="fila">
+              <label class="campo">Notación
+                <select id="r-fplano">
+                  <option value="dd">Dirección de buzamiento / buzamiento (120/45)</option>
+                  <option value="rhr">Rumbo (mano derecha) / buzamiento (030/45)</option>
+                </select></label>
+            </div>
+            <p class="nota">Una fila por plano. También acepta rumbo y cuadrante (<code>030 45 SE</code>, <code>N30E 45SE</code>). Separadores: espacios, tabuladores, punto y coma, coma o barra; decimales con punto. Lo que va después de <code>#</code> se ignora, y una palabra al final queda como etiqueta.</p>
+            <textarea id="r-planos" class="datos" spellcheck="false" aria-label="Planos"></textarea>
+            <div id="r-err-planos"></div>
+          </div>
+          <div class="tarjeta">
+            <h2>Líneas</h2>
+            <div class="fila">
+              <label class="campo">Notación
+                <select id="r-flinea">
+                  <option value="tp">Dirección de inmersión / inmersión (120/30)</option>
+                  <option value="pt">Inmersión / dirección de inmersión (30/120)</option>
+                </select></label>
+            </div>
+            <textarea id="r-lineas" class="datos" spellcheck="false" aria-label="Líneas"></textarea>
+            <div id="r-err-lineas"></div>
+            <div class="acciones">
+              <label class="boton suave mini" for="r-archivo">Abrir archivo (CSV o TXT) en planos</label>
+              <input type="file" id="r-archivo" accept=".csv,.txt,.tsv,.dat,text/plain" class="oculto">
+            </div>
+          </div>
+          <div class="tarjeta">
+            <h2>Opciones</h2>
+            <div class="rejilla-entradas">
+              <label class="campo">Red
+                <select id="r-proy"><option value="area">Igual área (Schmidt)</option><option value="angulo">Igual ángulo (Wulff)</option></select></label>
+              <label class="campo">Planos como
+                <select id="r-como"><option value="ambos">Círculos mayores y polos</option><option value="circulos">Círculos mayores</option><option value="polos">Polos</option></select></label>
+              <label class="campo">Contornos de
+                <select id="r-cont-de"><option value="polos">Polos de los planos</option><option value="lineas">Líneas</option><option value="no">Sin contornos</option></select></label>
+              <label class="campo">Método de conteo
+                <select id="r-metodo">
+                  <option value="exponencial">Kamb modificado, exponencial (Vollmer, 1995)</option>
+                  <option value="kamb">Kamb (1959), casquete</option>
+                  <option value="lineal">Kamb modificado, inverso lineal (Vollmer, 1995)</option>
+                </select></label>
+              <label class="campo">Unidad
+                <select id="r-unidad"><option value="sigma">Desviaciones estándar (σ)</option><option value="mud">Múltiplos de la densidad uniforme (MUD)</option></select></label>
+              <label class="campo">k (σ entre la densidad uniforme y cero)
+                <input type="number" id="r-k" value="3" min="1" max="6" step="0.5"></label>
+              <label class="campo">Primera curva
+                <input type="number" id="r-desde" value="2" min="0" step="any"></label>
+              <label class="campo">Intervalo
+                <input type="number" id="r-paso" value="2" min="0.1" step="any"></label>
+            </div>
+            <div class="fila">
+              <label class="check"><input type="checkbox" id="r-ret"> Retícula de 10°</label>
+              <label class="check"><input type="checkbox" id="r-media" checked> Media y cono de confianza</label>
+              <label class="check"><input type="checkbox" id="r-ajuste" checked> Círculo de mejor ajuste (eje π)</label>
+            </div>
+          </div>
+        </div>
+        <div class="col-res">
+          <div class="tarjeta">
+            <h2>Red</h2>
+            <div class="red-cont" id="r-red"></div>
+            <div class="lectura" id="r-lectura">Pasa el cursor o toca la red para leer la orientación.</div>
+            <div class="barra-dens oculto" id="r-barra"></div>
+            <div class="leyenda-red" id="r-leyenda"></div>
+          </div>
+          <div class="tarjeta" id="r-tarjeta-est">
+            <h2>Estadística</h2>
+            <div id="r-est"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= FALLAS ================= -->
+    <section id="fallas" class="panel" role="tabpanel">
+      <div class="dos-col">
+        <div class="col-datos">
+          <div class="tarjeta">
+            <div class="tit-tarjeta">
+              <h2>Fallas con estrías</h2>
+              <label class="campo">Ejemplo
+                <select id="f-ejemplo">
+                  <option value="">Elegir…</option>
+                  <option value="sint">Sintético: σ1 300/10, Φ = 0.4, ruido de 8°</option>
+                  <option value="AVB">Angelier (1990): Agia Varvara, Creta</option>
+                  <option value="TYM">Angelier (1990): Tymbaki, Creta</option>
+                  <option value="KAM">Angelier (1990): Kamogawa, Japón</option>
+                  <option value="MD1">Angelier (1990): Arroyo Montado, México</option>
+                </select></label>
+            </div>
+            <div class="rejilla-entradas">
+              <label class="campo">Plano
+                <select id="f-fplano"><option value="dd">Dirección de buzamiento / buzamiento</option><option value="rhr">Rumbo (mano derecha) / buzamiento</option></select></label>
+              <label class="campo">Estría
+                <select id="f-festria"><option value="tp">Dirección e inmersión + sentido</option><option value="rake">Rake (Aki y Richards)</option></select></label>
+            </div>
+            <p class="nota" id="f-nota-formato"></p>
+            <textarea id="f-texto" class="datos" spellcheck="false" aria-label="Fallas"></textarea>
+            <div id="f-err"></div>
+            <div class="acciones">
+              <label class="boton suave mini" for="f-archivo">Abrir archivo (CSV o TXT)</label>
+              <input type="file" id="f-archivo" accept=".csv,.txt,.tsv,.dat,text/plain" class="oculto">
+            </div>
+          </div>
+          <div class="tarjeta">
+            <h2>Inversión</h2>
+            <div class="rejilla-entradas">
+              <label class="campo">Solución que se muestra
+                <select id="f-metodo"><option value="directa">Búsqueda directa (mínimo desajuste)</option><option value="michael">Lineal de Michael (1984)</option></select></label>
+              <label class="campo">Remuestreos (incertidumbre)
+                <select id="f-B"><option value="0">Ninguno</option><option value="200">200</option><option value="500" selected>500</option><option value="1000">1000</option></select></label>
+              <label class="campo">Desajuste marcado como alto
+                <span class="con-unidad" data-u="°"><input type="number" id="f-umbral" value="30" min="5" max="90" step="1"></span></label>
+            </div>
+            <div class="fila">
+              <label class="check"><input type="checkbox" id="f-ret"> Retícula de 10°</label>
+              <label class="check"><input type="checkbox" id="f-nubes" checked> Nubes de remuestreo</label>
+            </div>
+            <div class="acciones principal">
+              <button class="boton" id="f-calcular" type="button">Calcular</button>
+              <span class="nota" id="f-estado"></span>
+            </div>
+          </div>
+        </div>
+        <div class="col-res" id="f-res">
+          <div class="vacio" id="f-vacio">
+            <svg viewBox="0 0 72 46" aria-hidden="true"><circle cx="36" cy="23" r="20" class="v-sup"/><path d="M20 10 C 30 20, 42 26, 52 36" class="v-falla"/></svg>
+            <p>Pega fallas con estrías o elige un ejemplo, y pulsa Calcular.</p>
+          </div>
+          <div id="f-salida" class="oculto">
+            <div class="tarjeta">
+              <h2>Resultado</h2>
+              <div id="f-resumen"></div>
+            </div>
+            <div class="tarjeta">
+              <div class="tit-tarjeta"><h2>Red</h2>
+                <label class="campo">Ver
+                  <select id="f-vista">
+                    <option value="esfuerzos">Fallas, estrías y ejes de esfuerzo</option>
+                    <option value="diedros">Diedros rectos</option>
+                    <option value="pt">Ejes P y T</option>
+                  </select></label>
+              </div>
+              <div class="red-cont" id="f-red"></div>
+              <div class="lectura" id="f-lectura"></div>
+              <div class="leyenda-red" id="f-leyenda"></div>
+            </div>
+            <div class="tarjeta">
+              <h2>Diagrama de Mohr y desajustes</h2>
+              <div class="rejilla-red">
+                <div id="f-mohr"></div>
+                <div id="f-hist"></div>
+              </div>
+              <p class="nota pie">Mohr normalizado con el tensor reducido (σ1 = 1, σ2 = Φ, σ3 = 0). En rojo, las fallas cuyo desajuste supera el umbral.</p>
+            </div>
+            <div class="tarjeta">
+              <h2>Fallas una por una</h2>
+              <div class="tabla" id="f-tabla"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= METODOLOGÍA ================= -->
+    <section id="metodologia" class="panel texto" role="tabpanel"></section>
+  </main>
+
+  <footer class="pie-pagina contenedor">
+    <p>Herramienta de código abierto (licencia MIT). Todo el cálculo se hace en tu navegador; los datos no se envían a ningún servidor. Revisa la pestaña Metodología antes de usar un resultado en un informe o un artículo.</p>
+  </footer>
+
+  <script src="vendor/katex/katex.min.js"></script>
+  <script src="js/geometria.js"></script>
+  <script src="js/datos.js"></script>
+  <script src="js/estadistica.js"></script>
+  <script src="js/esfuerzos.js"></script>
+  <script src="js/ejemplos.js"></script>
+  <script src="js/dibujo.js"></script>
+  <script src="js/metodologia.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
