@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "Si usas esta herramienta, cítala con estos datos."
+type: software
+title: "Red estereográfica y paleoesfuerzos"
+authors:
+  - family-names: Conteron
+    given-names: Henry
+url: "https://henryconteron.github.io/red-estereografica/"
+repository-code: "https://github.com/henryconteron/red-estereografica"
+license: MIT
+abstract: "Red estereográfica (Schmidt o Wulff) con contornos de Kamb, estadística de orientaciones y análisis de fallas con estrías: ejes P y T, diedros rectos e inversión de paleoesfuerzos (Michael, 1984, y búsqueda directa del mínimo desajuste)."
+keywords:
+  - "geología estructural"
+  - "red estereográfica"
+  - "paleoesfuerzos"
+  - "fallas"
