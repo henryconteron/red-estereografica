@@ -33,6 +33,7 @@ node tests/pruebas.js      # 389 pruebas, menos de 1 s (Node 18+)
 - Polos de 40 planos idénticos a los de mplstereonet 0.6.3, y sumas de los núcleos de conteo de Kamb y de Vollmer idénticas hasta la sexta decimal (referencia en `tests/referencias/mplstereonet.json`, generada con `tests/python/comparar_mplstereonet.py`).
 - Autovalores comparados con numpy.
 - Inversión: recuperación exacta (< 0.1°, ΔΦ < 0.01) con fallas sintéticas en cinco regímenes; con ruido de 8°, el tensor verdadero queda dentro de los intervalos del remuestreo.
+- Los conos del 95 % contuvieron el eje verdadero en el 92–94 % de 3600 poblaciones sintéticas (hasta 88 % en el peor caso, con pocas fallas y Φ cerca de 0): `node tests/cobertura.js`, unos 9 minutos.
 - La inversión de Michael coincide con una implementación independiente en numpy (`tests/python/michael_numpy.py`, escrita desde las ecuaciones de Vavryčuk, 2014) para los cuatro conjuntos de Angelier (1990).
 - SHmax comparado con una búsqueda numérica del máximo esfuerzo horizontal.
 
