@@ -252,5 +252,13 @@ seccion("ejemplo sintético de la página");
   ok(G.anguloEjes(r.directa.ejes[0], G.lineaAVector(300, 10)) < 5, "σ1 cerca de 300/10");
 })();
 
+seccion("grados escritos y números a medias");
+(function () {
+  function uno(t, formato) { var r = Da.leerPlanos(t, formato || "dd"); return r.errores.length ? "error" : r.items[0].dd + "/" + r.items[0].dip; }
+  ok(uno("120° 45°") === "120/45", "120° 45°"); ok(uno("120°/45°") === "120/45", "120°/45°"); ok(uno("120,5°;45°") === "120.5/45", "120,5°;45°");
+  ok(uno("N30°E 45°SE", "rhr") === uno("N30E 45SE", "rhr") && uno("N30E 45SE", "rhr") !== "error", "N30°E 45°SE");
+  ["120 45-5", "120 45.5.3", "120 45°30'"].forEach(function (t) { ok(uno(t) === "error", "«" + t + "» es un error visible"); });
+})();
+
 console.log((fallas ? fallas + " de " : "") + total + " pruebas " + (fallas ? "fallaron" : "correctas"));
 process.exit(fallas ? 1 : 0);

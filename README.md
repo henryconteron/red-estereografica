@@ -52,7 +52,7 @@ js/metodologia.js     pestaña de metodología
 tests/                pruebas y referencias
 ```
 
-Todo el cálculo se hace en el navegador. KaTeX (MIT) va incluido en `vendor/`.
+Todo el cálculo se hace en el navegador. KaTeX (MIT) y `geo-nucleo` (MIT, funciones comunes con mis otras herramientas) van incluidos en `vendor/`; `geo-nucleo` no se edita aquí.
 
 ## Licencia
 

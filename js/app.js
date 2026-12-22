@@ -2,21 +2,16 @@
 (function () {
   "use strict";
   var G = window.Geometria, Da = window.Datos, E = window.Estadistica, S = window.Esfuerzos, Ej = window.Ejemplos, Dib = window.Dibujo;
+  var N = window.Nucleo, esc = N.esc, descargar = N.descargar;
 
   function $(id) { return document.getElementById(id); }
-  function num(id) { var v = parseFloat(String($(id).value).replace(",", ".")); return isFinite(v) ? v : NaN; }
-  function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function num(id) { return N.numero($(id).value); }
   function p3(n) { n = Math.round(n); n = ((n % 360) + 360) % 360; return ("00" + n).slice(-3); }
   function p2(n) { n = Math.round(n); return ("0" + n).slice(-2); }
   function lin(l) { return p3(l.trend) + "/" + p2(l.plunge); }
   function pla(p) { return p3(p.dd) + "/" + p2(p.dip); }
   function f(v, d) { return isFinite(v) ? v.toFixed(d === undefined ? 1 : d) : "—"; }
   function avisoEstado(t) { var n = $("nota-estado"); n.textContent = t; n.classList.remove("oculta"); clearTimeout(avisoEstado.t); avisoEstado.t = setTimeout(function () { n.classList.add("oculta"); }, 4000); }
-  function descargar(nombre, contenido, tipo) {
-    var b = contenido instanceof Blob ? contenido : new Blob([contenido], { type: tipo || "text/plain" });
-    var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = nombre;
-    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
-  }
   function cifra(t, v, s, cls) { return "<div class='cifra " + (cls || "") + "'><span>" + esc(t) + "</span><b>" + v + "</b>" + (s ? "<small>" + s + "</small>" : "") + "</div>"; }
   function listaMensajes(errores, avisos) {
     var h = "";

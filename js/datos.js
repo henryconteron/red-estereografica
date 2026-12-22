@@ -5,6 +5,7 @@
 (function (root) {
   "use strict";
   var G = (typeof module !== "undefined" && module.exports) ? require("./geometria.js") : root.Geometria;
+  var N = (typeof module !== "undefined" && module.exports) ? require("../vendor/nucleo/nucleo.js") : root.Nucleo;
 
   var SENTIDOS = { N: "N", NORMAL: "N", I: "I", R: "I", INV: "I", INVERSA: "I", INVERSO: "I", REVERSE: "I", T: "I", D: "D", DX: "D", DEXTRAL: "D", S: "S", SX: "S", SIN: "S", SINESTRAL: "S", SINISTRAL: "S", L: "S", X: "?", "?": "?", U: "?", "+": "+", V: "+" };
   var NOMBRE_SENTIDO = { "+": "según el vector", N: "normal", I: "inversa", D: "dextral", S: "sinestral", "?": "desconocido" };
@@ -21,6 +22,7 @@
   }
   function fichas(linea) {
     // separa números de letras pegadas (45SE → 45 SE) salvo rumbos por cuadrantes (N30E)
+    linea = linea.replace(/[°º](?!\d)/g, ""); // 120° 45° y N30°E valen; 45°30' no, y se avisa
     if (comaDecimal(linea)) linea = linea.replace(/(\d),(?=\d)/g, "$1.");
     var t = linea.replace(/[;,\t/]+/g, " ").trim();
     if (!t) return [];
@@ -39,7 +41,7 @@
   function lineasDe(texto) {
     return String(texto || "").split(/\r?\n/).map(function (l, i) { return { n: i + 1, t: l.replace(/#.*$/, "").trim() }; }).filter(function (l) { return l.t; });
   }
-  function num(f) { return parseFloat(String(f).replace(",", ".")); }
+  var num = N.numero;
 
   /** Lee un plano desde las fichas f a partir de la posición i. Devuelve {dd, dip, usadas} o {error}. */
   function leerPlano(f, i, formato) {
