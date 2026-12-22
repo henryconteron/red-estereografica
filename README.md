@@ -27,7 +27,7 @@ La pestaña **Metodología** tiene las convenciones, las ecuaciones, la verifica
 ## Verificación
 
 ```
-node tests/pruebas.js      # 365 pruebas, menos de 1 s (Node 18+)
+node tests/pruebas.js      # 389 pruebas, menos de 1 s (Node 18+)
 ```
 
 - Polos de 40 planos idénticos a los de mplstereonet 0.6.3, y sumas de los núcleos de conteo de Kamb y de Vollmer idénticas hasta la sexta decimal (referencia en `tests/referencias/mplstereonet.json`, generada con `tests/python/comparar_mplstereonet.py`).

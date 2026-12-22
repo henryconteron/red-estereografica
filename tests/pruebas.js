@@ -96,6 +96,32 @@ var lfn = Da.leerFallas("090 30 000 0 N", "dd", "tp"); ok(lfn.errores.length ===
 var lfs = Da.leerFallas("090 60 090 60", "dd", "tp"); ok(lfs.items.length === 1 && lfs.items[0].s === null, "sin sentido: se lee pero sin vector");
 var lfp = Da.leerFallas("090 60 090 60 +\n090 60 270 0 +", "dd", "tp"); ok(lfp.errores.length === 1 && lfp.items[0].s[2] > 0, "sentido + sigue la dirección escrita");
 var lfq = Da.leerFallas("030 60 SE 120 60 N", "dd", "tp"); ok(lfq.items.length === 1 && lfq.items[0].dd === 120, "falla con rumbo y cuadrante");
+
+seccion("coma decimal");
+function mismos(a, b, campos) { return a.length === b.length && a.every(function (x, i) { return campos.every(function (c) { return Math.abs(x[c] - b[i][c]) < 1e-9; }); }); }
+[["punto y coma", ";"], ["tabulador", "\t"], ["espacio", " "]].forEach(function (q) {
+  function fila(v, coma) { return v.map(function (x) { return coma ? String(x).replace(".", ",") : String(x); }).join(q[1]); }
+  function par(leer, filas, campos, texto) {
+    var a = leer(filas.map(function (v) { return fila(v, true); }).join("\n")), b = leer(filas.map(function (v) { return fila(v, false); }).join("\n"));
+    ok(b.items.length === filas.length && !a.errores.length && mismos(a.items, b.items, campos), texto + " con coma decimal y " + q[0] + " se lee igual que con punto");
+  }
+  par(function (t) { return Da.leerPlanos(t, "dd"); }, [[120.5, 45], [120, 45.5], [120.5, 45.2]], ["dd", "dip"], "planos");
+  par(function (t) { return Da.leerLineas(t, "tp"); }, [[120.5, 30], [45, 12.5]], ["trend", "plunge"], "líneas");
+  par(function (t) { return Da.leerFallas(t, "dd", "tp"); }, [[120.5, 60.2, 120, 60, "N"], [120, 60.5, 120, 60.5, "I"]], ["dd", "dip", "rake"], "fallas con estría");
+  par(function (t) { return Da.leerFallas(t, "dd", "rake"); }, [[120.5, 60, -90], [120, 60.5, -90], [120, 60, -87.5, "N"]], ["dd", "dip", "rake"], "fallas con rake");
+});
+var cb = Da.leerPlanos("120,5/45,2", "dd"); ok(cb.items.length === 1 && cb.items[0].dd === 120.5 && cb.items[0].dip === 45.2, "barra con coma decimal");
+var cq = Da.leerPlanos("N30,5E 45,5SE", "dd"); ok(cq.items.length === 1 && Math.abs(cq.items[0].dd - 120.5) < 1e-9 && cq.items[0].dip === 45.5, "rumbo por cuadrantes con coma decimal");
+// la coma sigue sirviendo de separador cuando es el único
+var cs = Da.leerPlanos("120,45\n120, 45\n120,45,cuesta\n120.5,45.2", "dd"); ok(cs.items.length === 4 && cs.items[1].dip === 45 && cs.items[2].etiqueta === "cuesta" && cs.items[3].dd === 120.5, "coma como separador en planos");
+var cf = Da.leerFallas("120,60,-90\n120,60,-90,N", "dd", "rake"); ok(cf.items.length === 2 && cf.items[1].rake === -90, "coma como separador en fallas");
+var cg = Da.leerFallas("120/45,120/45,N", "dd", "tp"); ok(cg.items.length === 1 && cg.items[0].dip === 45, "pares con barra separados por coma");
+// si sobran números no se sabe qué quiso decir la fila: error, nunca una lectura a medias
+["120,5,60,-90", "120;60;-90;45", "120,60,5,-90"].forEach(function (t) { var r = Da.leerFallas(t, "dd", "rake"); ok(!r.items.length && r.errores.length === 1, "rake: «" + t + "» da error"); });
+["120,5,60,2,150,50,N", "120 60 120 60 45 N"].forEach(function (t) { var r = Da.leerFallas(t, "dd", "tp"); ok(!r.items.length && r.errores.length === 1, "estría: «" + t + "» da error"); });
+var cd = Da.leerPlanos("120,45 2a muestra", "dd"); ok(!cd.items.length && cd.errores.length === 1, "una etiqueta que empieza con cifra no vuelve decimal la coma");
+var ce = Da.leerFallas("120 60 -90 N 7", "dd", "rake"); ok(ce.items.length === 1 && ce.items[0].etiqueta === "7", "una etiqueta numérica después del sentido se conserva");
+
 Object.keys(Ej.ANGELIER).forEach(function (k) { var r = Da.leerFallas(Ej.ANGELIER[k].texto, "dd", "tp"); ok(r.items.length === Ej.ANGELIER[k].n && !r.errores.length, "ejemplo " + k + " se lee completo"); });
 
 // ------------------------------------------------------------------ 3. estadística

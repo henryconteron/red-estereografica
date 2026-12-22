@@ -1,5 +1,6 @@
 /* Lectura de datos de orientación escritos a mano o pegados desde una hoja de cálculo.
-   Separadores: espacios, tabuladores, comas, punto y coma o barra (120/45). Las líneas que empiezan con # se ignoran.
+   Separadores: espacios, tabuladores, comas, punto y coma o barra (120/45). Una coma entre dos cifras es decimal
+   si las columnas van separadas de otra forma (120,5;45 o 120,5 45). Si sobran números, la fila es un error. Las líneas que empiezan con # se ignoran.
    Una columna de texto al final (después de los números y letras de cuadrante/sentido) se toma como etiqueta. */
 (function (root) {
   "use strict";
@@ -8,8 +9,19 @@
   var SENTIDOS = { N: "N", NORMAL: "N", I: "I", R: "I", INV: "I", INVERSA: "I", INVERSO: "I", REVERSE: "I", T: "I", D: "D", DX: "D", DEXTRAL: "D", S: "S", SX: "S", SIN: "S", SINESTRAL: "S", SINISTRAL: "S", L: "S", X: "?", "?": "?", U: "?", "+": "+", V: "+" };
   var NOMBRE_SENTIDO = { "+": "según el vector", N: "normal", I: "inversa", D: "dextral", S: "sinestral", "?": "desconocido" };
 
+  /** ¿La coma entre cifras es decimal en esta línea? Lo es si otro signo separa las columnas. */
+  function comaDecimal(linea) {
+    if (!/\d,\d/.test(linea)) return false;
+    if (/[;\t]/.test(linea)) return true;
+    if (linea.indexOf("/") >= 0) // en 120/45,030/60 la coma separa pares; en 120,5/45 es decimal
+      return !linea.split(",").filter(function (p) { return /\d/.test(p); }).every(function (p) { return p.indexOf("/") >= 0; });
+    // con espacios: decimal si hay dos números o más y ninguno tiene más de una coma (120,5 45); no en 120,45 cuesta
+    var numeros = linea.trim().split(/\s+/).map(function (f) { return f.replace(/,$/, ""); }).filter(function (f) { return /^[NS]?[+-]?\d[\d.,]*[NSEWO]{0,3}$/i.test(f); });
+    return numeros.length >= 2 && numeros.every(function (f) { return f.split(",").length <= 2; });
+  }
   function fichas(linea) {
     // separa números de letras pegadas (45SE → 45 SE) salvo rumbos por cuadrantes (N30E)
+    if (comaDecimal(linea)) linea = linea.replace(/(\d),(?=\d)/g, "$1.");
     var t = linea.replace(/[;,\t/]+/g, " ").trim();
     if (!t) return [];
     var out = [];
@@ -112,6 +124,7 @@
           var chk = sentidoDe(n, est);
           if (sx !== "?" && chk.indexOf(sx) < 0) avisos.push({ linea: l.n, texto: "el rake " + rk + "° indica " + chk.map(function (c) { return NOMBRE_SENTIDO[c]; }).join(" y ") + ", no " + NOMBRE_SENTIDO[sx] + "; se usa el rake" });
         }
+        else if (f[i] !== undefined && esNumero(f[i])) { errores.push({ linea: l.n, texto: "sobran números después del rake; revisa los separadores y los decimales" }); return; }
         it.sentido = sentidoDe(n, est).join("");
       } else {
         if (f.length < i + 2) { errores.push({ linea: l.n, texto: "faltan la dirección y la inmersión de la estría" }); return; }
@@ -125,6 +138,7 @@
         if (it.desvio > tolerancia) avisos.push({ linea: l.n, texto: "la estría está a " + it.desvio.toFixed(1) + "° del plano; se proyecta sobre él" });
         var sen = f[i] !== undefined ? SENTIDOS[String(f[i]).toUpperCase()] : undefined;
         if (sen) i++;
+        else if (f[i] !== undefined && esNumero(f[i])) { errores.push({ linea: l.n, texto: "sobran números después de la estría; revisa los separadores y los decimales" }); return; }
         else sen = "?";
         it.estria = est;
         if (sen === "?") { it.s = null; }
