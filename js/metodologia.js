@@ -32,6 +32,7 @@
     ec("\\kappa \\approx \\frac{N-1}{N-R}, \\qquad \\cos\\alpha_{95} = 1 - \\frac{N-R}{R}\\left[\\left(\\frac{1}{0.05}\\right)^{1/(N-1)} - 1\\right]"),
     "<p>La media de Fisher solo tiene sentido si los datos forman un grupo; para una guirnalda (pliegue) hay que usar el eje π.</p>",
 
+    "<p>La ficha «El patrón» dice agrupados, pliegue o dispersos según cuál de los tres índices de Vollmer (1990) es mayor: P, G o R. Es un resumen; con pocos datos cualquiera de los tres puede salir por azar.</p>",
     "<h3>4. Densidad y contornos</h3>",
     "<p>En cada nodo de una rejilla de 91 × 91 sobre la red se suman los pesos de los datos según su distancia angular " + i("\\theta") + " al nodo, con " + i("c = |\\cos\\theta|") + " porque los datos son axiales. <b>Kamb (1959)</b> cuenta los datos dentro de un casquete cuyo tamaño se elige para que, con datos uniformes, el número esperado esté " + i("k") + " desviaciones estándar por encima de cero (" + i("k = 3") + " es el valor de Kamb):</p>",
     ec("A = \\frac{k^2}{N + k^2}\\ (\\text{fracción del hemisferio}),\\quad c_0 = 1 - A,\\quad \\mu = NA,\\quad \\sigma = \\sqrt{N A(1-A)},\\quad \\frac{\\mu}{\\sigma} = k"),
@@ -124,10 +125,10 @@
   ].join("");
 
   function pintar(cont) {
-    cont.innerHTML = HTML;
+    cont.insertAdjacentHTML("beforeend", HTML);
     if (typeof katex === "undefined") return;
     cont.querySelectorAll("[data-tex]").forEach(function (e) { try { katex.render(e.getAttribute("data-tex"), e, { displayMode: true, throwOnError: false }); } catch (x) { e.textContent = e.getAttribute("data-tex"); } });
     cont.querySelectorAll("[data-texi]").forEach(function (e) { try { katex.render(e.getAttribute("data-texi"), e, { throwOnError: false }); } catch (x) { e.textContent = e.getAttribute("data-texi"); } });
   }
-  root.Metodologia = { pintar: pintar };
+  root.Metodologia = { pintar: pintar, HTML: HTML };
 })(this);

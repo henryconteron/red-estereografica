@@ -4,6 +4,12 @@ Herramienta web para proyectar planos y líneas en la red de Schmidt (igual áre
 
 Página: https://henryconteron.github.io/red-estereografica/
 
+## Fichas e informe
+
+El inicio tiene cuatro fichas: los planos, el patrón, las fallas y los esfuerzos. Cada una hace una pregunta y responde al momento, con una red que sale de tus medidas. En las fichas se puede agregar cada medida con botones, sin escribir el formato. **Más detalle** abre la misma parte en las secciones completas, que siguen el mismo orden y colores, y **Menos detalle** regresa.
+
+El informe se arma con lo que haya, incluso un solo dato, y sale en PDF o como texto. El nombre del estudio, el sitio, el autor y las notas se guardan en el navegador y no van en los enlaces.
+
 ## Qué hace
 
 **Planos y líneas**
@@ -49,7 +55,10 @@ js/estadistica.js     tensor de orientación, Fisher, densidad y curvas de nivel
 js/esfuerzos.js       Wallace–Bott, Michael, búsqueda directa, remuestreo, P/T, diedros, R′, SHmax
 js/dibujo.js          red en SVG, Mohr, histograma y exportación
 js/ejemplos.js        datos de ejemplo (Angelier, 1990, vía structr; sintéticos)
-js/metodologia.js     pestaña de metodología
+js/metodologia.js     metodología
+js/fichas.js          preguntas, dibujos e informe
+js/marco.js           inicio, fichas e informe: piezas comunes con mis otras herramientas
+vendor/letras/        Fredoka y Nunito Sans (SIL OFL 1.1)
 tests/                pruebas y referencias
 ```
 
@@ -59,6 +68,8 @@ Todo el cálculo se hace en el navegador. KaTeX (MIT) y `geo-nucleo` (MIT, funci
 
 MIT.
 
+Las letras Fredoka y Nunito Sans van en `vendor/letras/` con su licencia SIL OFL 1.1.
+
 ## Citar y cambios
 
-Los datos para citar están en [CITATION.cff](CITATION.cff) (GitHub los muestra en «Cite this repository») y los cambios, en [CHANGELOG.md](CHANGELOG.md). Cada cambio corre las pruebas de cálculo y `node tests/pagina.mjs`, que abre la página en Chrome y recorre todas las pestañas (necesita Node 22, sin instalar nada más).
+Los datos para citar están en [CITATION.cff](CITATION.cff) (GitHub los muestra en «Cite this repository») y los cambios, en [CHANGELOG.md](CHANGELOG.md). Cada cambio corre las pruebas de cálculo y `node tests/pagina.mjs`, que abre la página en Chrome y recorre pestañas, fichas e informe. Los `.js` y `.css` se piden con `?v=` y una huella de su contenido: después de cambiarlos, `node tests/version.cjs --poner` (necesita Node 22, sin instalar nada más).

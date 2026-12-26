@@ -3,33 +3,24 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Red estereográfica (Schmidt o Wulff) con contornos de Kamb, estadística de orientaciones y análisis de fallas con estrías: ejes P y T, diedros rectos e inversión de paleoesfuerzos (Michael, 1984, y búsqueda directa del mínimo desajuste).">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23aab6f5'/%3E%3Ccircle cx='32' cy='32' r='23' fill='%23fff' stroke='%231c1a3a' stroke-width='4'/%3E%3Cpath d='M32 9C18 22 18 42 32 55M10 26c14 9 30 9 44 0' fill='none' stroke='%232b6fd6' stroke-width='4'/%3E%3Ccircle cx='42' cy='40' r='5' fill='%23e0452f'/%3E%3C/svg%3E">
   <title>Red estereográfica y paleoesfuerzos</title>
-  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="css/estilo.css">
+  <link rel="preload" href="vendor/letras/fredoka.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/estilo.css?v=32074f18">
 </head>
-<body>
+<body data-vista="inicio">
   <header class="cabecera">
     <div class="contenedor cab-fila">
-      <svg class="logo" viewBox="0 0 64 48" aria-hidden="true">
-        <rect width="64" height="48" fill="#f3e5d8"/>
-        <circle cx="32" cy="24" r="19" fill="#fff" stroke="#1f2328" stroke-width="1.6"/>
-        <path d="M32 5 C 20 14, 20 34, 32 43" fill="none" stroke="#2f6db5" stroke-width="1.6"/>
-        <path d="M13.5 20 C 26 26, 40 27, 50.5 20" fill="none" stroke="#9a4a17" stroke-width="1.6"/>
-        <circle cx="41" cy="31" r="2.4" fill="#b3261e"/>
-      </svg>
-      <div class="cab-texto">
-        <h1>Red estereográfica y paleoesfuerzos</h1>
-        <p class="sub">Proyecta planos y líneas en la red de Schmidt o de Wulff, con contornos de densidad y estadística de orientaciones, y analiza fallas con estrías: ejes P y T, diedros rectos e inversión del tensor de esfuerzos reducido.</p>
-      </div>
+      <h1>Red estereográfica</h1>
       <details class="menu-informe">
-        <summary>Exportar</summary>
+        <summary>Guardar</summary>
         <div class="menu">
-          <button id="x-svg" type="button">Red de la pestaña (SVG)</button>
-          <button id="x-png" type="button">Red de la pestaña (PNG)</button>
+          <button id="x-svg" type="button">Red (SVG)</button>
+          <button id="x-png" type="button">Red (PNG)</button>
           <button id="x-csv" type="button">Resultados (CSV)</button>
           <button id="x-enlace" type="button">Copiar enlace con los datos</button>
-          <button id="x-borrar" type="button" class="peligro">Volver al ejemplo inicial</button>
+          <button id="x-borrar" type="button" class="peligro">Borrar datos</button>
           <p class="menu-nota">Los datos se guardan en este navegador.</p>
         </div>
       </details>
@@ -37,11 +28,13 @@
     <div class="contenedor"><p class="nota-estado oculta" id="nota-estado" aria-live="polite"></p></div>
   </header>
 
-  <nav class="pestanas" role="tablist" aria-label="Secciones">
+  <nav class="pestanas" role="tablist" aria-label="Secciones completas">
     <div class="contenedor">
-      <button role="tab" data-panel="red" class="activa" aria-selected="true">Planos y líneas</button>
-      <button role="tab" data-panel="fallas" aria-selected="false">Fallas y paleoesfuerzos</button>
-      <button role="tab" data-panel="metodologia" aria-selected="false">Metodología</button>
+      <button role="tab" id="tab-red" aria-controls="red" data-panel="red" class="activa" aria-selected="true">Los planos</button>
+      <button role="tab" id="tab-patron" aria-controls="patron" data-panel="patron" aria-selected="false">El patrón</button>
+      <button role="tab" id="tab-fallas" aria-controls="fallas" data-panel="fallas" aria-selected="false">Las fallas</button>
+      <button role="tab" id="tab-esfuerzos" aria-controls="esfuerzos" data-panel="esfuerzos" aria-selected="false">Los esfuerzos</button>
+      <button role="tab" id="tab-metodologia" aria-controls="metodologia" data-panel="metodologia" aria-selected="false">Cómo se calcula</button>
     </div>
   </nav>
 
@@ -89,8 +82,25 @@
               <input type="file" id="r-archivo" accept=".csv,.txt,.tsv,.dat,text/plain" class="oculto">
             </div>
           </div>
+        </div>
+        <div class="col-res">
+          <div class="tarjeta" id="r-tarjeta">
+            <h2>Red</h2>
+            <div class="red-cont" id="r-red"></div>
+            <div class="lectura" id="r-lectura">Pasa el cursor o toca la red para leer la orientación.</div>
+            <div class="barra-dens oculto" id="r-barra"></div>
+            <div class="leyenda-red" id="r-leyenda"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= EL PATRÓN ================= -->
+    <section id="patron" class="panel" role="tabpanel">
+      <div class="dos-col">
+        <div class="col-datos">
           <div class="tarjeta">
-            <h2>Opciones</h2>
+            <h2>Qué se dibuja</h2>
             <div class="rejilla-entradas">
               <label class="campo">Red
                 <select id="r-proy"><option value="area">Igual área (Schmidt)</option><option value="angulo">Igual ángulo (Wulff)</option></select></label>
@@ -119,20 +129,12 @@
               <label class="check"><input type="checkbox" id="r-ajuste" checked> Círculo de mejor ajuste (eje π)</label>
             </div>
           </div>
-        </div>
-        <div class="col-res">
-          <div class="tarjeta">
-            <h2>Red</h2>
-            <div class="red-cont" id="r-red"></div>
-            <div class="lectura" id="r-lectura">Pasa el cursor o toca la red para leer la orientación.</div>
-            <div class="barra-dens oculto" id="r-barra"></div>
-            <div class="leyenda-red" id="r-leyenda"></div>
-          </div>
           <div class="tarjeta" id="r-tarjeta-est">
             <h2>Estadística</h2>
             <div id="r-est"></div>
           </div>
         </div>
+        <div class="col-res" id="r-sitio2"></div>
       </div>
     </section>
 
@@ -167,6 +169,21 @@
               <input type="file" id="f-archivo" accept=".csv,.txt,.tsv,.dat,text/plain" class="oculto">
             </div>
           </div>
+        </div>
+        <div class="col-res" id="f-sitio1">
+          <div class="vacio" id="f-vacio1"><p>Pega tus fallas con estrías o elige un ejemplo.</p></div>
+        </div>
+      </div>
+      <div class="tarjeta oculto" id="f-tarjeta-tabla">
+        <h2>Fallas una por una</h2>
+        <div class="tabla" id="f-tabla"></div>
+      </div>
+    </section>
+
+    <!-- ================= LOS ESFUERZOS ================= -->
+    <section id="esfuerzos" class="panel" role="tabpanel">
+      <div class="dos-col">
+        <div class="col-datos">
           <div class="tarjeta">
             <h2>Inversión</h2>
             <div class="rejilla-entradas">
@@ -189,15 +206,14 @@
         </div>
         <div class="col-res" id="f-res">
           <div class="vacio" id="f-vacio">
-            <svg viewBox="0 0 72 46" aria-hidden="true"><circle cx="36" cy="23" r="20" class="v-sup"/><path d="M20 10 C 30 20, 42 26, 52 36" class="v-falla"/></svg>
-            <p>Pega fallas con estrías o elige un ejemplo, y pulsa Calcular.</p>
+            <p>Pon tus fallas en Las fallas y aquí salen los esfuerzos.</p>
           </div>
           <div id="f-salida" class="oculto">
             <div class="tarjeta">
               <h2>Resultado</h2>
               <div id="f-resumen"></div>
             </div>
-            <div class="tarjeta">
+            <div class="tarjeta" id="f-tarjeta">
               <div class="tit-tarjeta"><h2>Red</h2>
                 <label class="campo">Ver
                   <select id="f-vista">
@@ -218,10 +234,6 @@
               </div>
               <p class="nota pie">Mohr normalizado con el tensor reducido (σ1 = 1, σ2 = Φ, σ3 = 0). En rojo, las fallas cuyo desajuste supera el umbral.</p>
             </div>
-            <div class="tarjeta">
-              <h2>Fallas una por una</h2>
-              <div class="tabla" id="f-tabla"></div>
-            </div>
           </div>
         </div>
       </div>
@@ -232,18 +244,20 @@
   </main>
 
   <footer class="pie-pagina contenedor">
-    <p>Herramienta de código abierto (licencia MIT). Todo el cálculo se hace en tu navegador; los datos no se envían a ningún servidor. Revisa la pestaña Metodología antes de usar un resultado en un informe o un artículo.</p>
+    <p>Herramienta de código abierto (licencia MIT). Todo el cálculo se hace en tu navegador; los datos no se envían a ningún servidor. Revisa Cómo se calcula antes de usar un resultado en un informe o un artículo.</p>
   </footer>
 
   <script src="vendor/katex/katex.min.js"></script>
-  <script src="vendor/nucleo/nucleo.js"></script>
-  <script src="js/geometria.js"></script>
-  <script src="js/datos.js"></script>
-  <script src="js/estadistica.js"></script>
-  <script src="js/esfuerzos.js"></script>
-  <script src="js/ejemplos.js"></script>
-  <script src="js/dibujo.js"></script>
-  <script src="js/metodologia.js"></script>
-  <script src="js/app.js"></script>
+  <script src="vendor/nucleo/nucleo.js?v=32074f18"></script>
+  <script src="js/geometria.js?v=32074f18"></script>
+  <script src="js/datos.js?v=32074f18"></script>
+  <script src="js/estadistica.js?v=32074f18"></script>
+  <script src="js/esfuerzos.js?v=32074f18"></script>
+  <script src="js/ejemplos.js?v=32074f18"></script>
+  <script src="js/dibujo.js?v=32074f18"></script>
+  <script src="js/metodologia.js?v=32074f18"></script>
+  <script src="js/marco.js?v=32074f18"></script>
+  <script src="js/app.js?v=32074f18"></script>
+  <script src="js/fichas.js?v=32074f18"></script>
 </body>
 </html>

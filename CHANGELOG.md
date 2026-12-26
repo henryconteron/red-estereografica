@@ -2,6 +2,15 @@
 
 Lo más reciente va primero. En negrita, lo que puede cambiar un resultado anterior.
 
+## 2026-12-25
+
+- Inicio con cuatro fichas (los planos, el patrón, las fallas y los esfuerzos), cada una con un dibujo que sale de los datos. Las secciones completas siguen el mismo orden y color.
+- Informe con lo que haya, incluso un solo plano, en PDF o texto.
+- Cada medida se puede agregar con campos y botones, sin escribir el formato.
+- Los esfuerzos se recalculan solos al cambiar las fallas: ya no queda en pantalla un resultado de datos anteriores.
+- La página abre vacía. Los ejemplos se abren aparte y quedan marcados como ejemplo.
+- El cálculo no cambia. Los enlaces, los datos guardados y las direcciones anteriores siguen abriendo.
+
 ## 2026-12-21
 
 - Comprobada la cobertura real de los conos del 95 % con datos sintéticos (metodología y `tests/cobertura.js`). Los resultados no cambian.

@@ -22,25 +22,30 @@
 
   // ------------------------------------------------------------------ pestañas
   var pestana = "red";
-  document.querySelectorAll(".pestanas button").forEach(function (b) {
-    b.addEventListener("click", function () {
-      document.querySelectorAll(".pestanas button").forEach(function (o) { o.classList.toggle("activa", o === b); o.setAttribute("aria-selected", o === b); });
-      document.querySelectorAll(".panel").forEach(function (p) { p.classList.toggle("activo", p.id === b.dataset.panel); });
-      pestana = b.dataset.panel;
-      if (pestana === "metodologia" && !$("metodologia").innerHTML) window.Metodologia.pintar($("metodologia"));
-    });
-  });
+  function abrirPanel(id, sinPaso) {
+    document.querySelectorAll(".pestanas button").forEach(function (o) { var si = o.dataset.panel === id; o.classList.toggle("activa", si); o.setAttribute("aria-selected", si); });
+    document.querySelectorAll(".panel").forEach(function (p) { p.classList.toggle("activo", p.id === id); });
+    pestana = id; Marco.detalle(id, sinPaso);
+    // La misma red acompaña a las dos secciones que hablan de ella.
+    if (id === "red") document.querySelector("#red .col-res").appendChild($("r-tarjeta")); if (id === "patron") $("r-sitio2").appendChild($("r-tarjeta"));
+    if (id === "fallas") $("f-sitio1").appendChild($("f-tarjeta")); if (id === "esfuerzos") $("f-salida").insertBefore($("f-tarjeta"), $("f-salida").children[1] || null);
+    if (id === "metodologia" && !$("metodologia").querySelector("h2")) window.Metodologia.pintar($("metodologia"));
+  }
+  document.querySelectorAll(".pestanas button").forEach(function (b) { b.addEventListener("click", function () { abrirPanel(b.dataset.panel); }); });
+  function deFallas() { return pestana === "fallas" || pestana === "esfuerzos"; }
 
   // ------------------------------------------------------------------ estado guardado
   var CLAVE = "red-estereografica-v1";
   var CAMPOS = ["r-planos", "r-lineas", "r-fplano", "r-flinea", "r-proy", "r-como", "r-cont-de", "r-metodo", "r-unidad", "r-k", "r-desde", "r-paso", "r-ret", "r-media", "r-ajuste",
     "f-texto", "f-fplano", "f-festria", "f-metodo", "f-B", "f-umbral", "f-ret", "f-nubes", "f-vista"];
-  function leerEstado() { var e = {}; CAMPOS.forEach(function (id) { var el = $(id); e[id] = el.type === "checkbox" ? el.checked : el.value; }); return e; }
-  function ponerEstado(e) { CAMPOS.forEach(function (id) { if (e[id] === undefined) return; var el = $(id); if (el.type === "checkbox") el.checked = !!e[id]; else el.value = e[id]; }); }
+  var ej = { r: "", f: "" }; // qué ejemplo está puesto, para no confundirlo con medidas
+  function leerEstado() { var e = { v: 2, ejR: ej.r, ejF: ej.f }; CAMPOS.forEach(function (id) { var el = $(id); e[id] = el.type === "checkbox" ? el.checked : el.value; }); return e; }
+  function ponerEstado(e) { ej.r = String(e.ejR || ""); ej.f = String(e.ejF || ""); CAMPOS.forEach(function (id) { if (e[id] === undefined) return; var el = $(id); if (el.type === "checkbox") el.checked = !!e[id]; else el.value = e[id]; }); }
   function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(leerEstado())); } catch (x) { /* sin almacenamiento */ } }
-  function estadoInicial() {
-    $("r-planos").value = Ej.pliegue(); $("r-lineas").value = "";
-    $("f-texto").value = Ej.ANGELIER.AVB.texto;
+  // La versión anterior abría con dos ejemplos y los guardaba: si siguen intactos, no son datos de la persona.
+  function quitarInicial(e) {
+    if (e.v === 2) return e; if (e["r-planos"] === Ej.pliegue() && !(e["r-lineas"] || "").trim()) e["r-planos"] = "";
+    Object.keys(Ej.ANGELIER).forEach(function (k) { if (e["f-texto"] === Ej.ANGELIER[k].texto) { if (k === "AVB") e["f-texto"] = ""; else e.ejF = k; } }); return e;
   }
 
   // ------------------------------------------------------------------ PLANOS Y LÍNEAS
@@ -116,7 +121,7 @@
     if ($("r-media").checked && (d.planos.length > 1 || d.lineas.length > 1)) ley.push("<span><i style='background:var(--c-polo);border-radius:0'></i>media y cono α95</span>");
     if ($("r-ajuste").checked && d.planos.length > 1) ley.push("<span><i style='background:var(--acento);border-radius:0;height:2px'></i>mejor círculo y eje π</span>");
     $("r-leyenda").innerHTML = ley.join("");
-    activarLectura(red, $("r-lectura"));
+    activarLectura(red, $("r-lectura")); Marco.refrescar();
   }
   function activarLectura(red, salida) {
     function leer(ev) {
@@ -134,14 +139,14 @@
   }
   var tR = null;
   function programarRed() { clearTimeout(tR); tR = setTimeout(function () { dibujarRed(); guardar(); }, 250); }
-  ["r-planos", "r-lineas"].forEach(function (id) { $(id).addEventListener("input", programarRed); });
+  ["r-planos", "r-lineas"].forEach(function (id) { $(id).addEventListener("input", function () { ej.r = ""; programarRed(); }); });
   ["r-fplano", "r-flinea", "r-proy", "r-como", "r-cont-de", "r-metodo", "r-unidad", "r-k", "r-desde", "r-paso", "r-ret", "r-media", "r-ajuste"].forEach(function (id) { $(id).addEventListener("change", programarRed); });
   $("r-unidad").addEventListener("change", function () {
     if (this.value === "mud") { $("r-desde").value = 1; $("r-paso").value = 1; } else { $("r-desde").value = 2; $("r-paso").value = 2; }
     programarRed();
   });
   $("r-ejemplo").addEventListener("change", function () {
-    var v = this.value; this.value = "";
+    var v = this.value; this.value = ""; ej.r = v === "vacio" ? "" : v;
     if (v === "pliegue") { $("r-planos").value = Ej.pliegue(); $("r-fplano").value = "dd"; $("r-cont-de").value = "polos"; }
     else if (v === "lineas") { $("r-lineas").value = Ej.lineaciones(); $("r-flinea").value = "tp"; $("r-planos").value = ""; $("r-cont-de").value = "lineas"; }
     else if (v === "vacio") { $("r-planos").value = ""; $("r-lineas").value = ""; }
@@ -155,7 +160,7 @@
       lector.readAsText(a);
     });
   }
-  abrirArchivo($("r-archivo"), $("r-planos"), programarRed);
+  abrirArchivo($("r-archivo"), $("r-planos"), function () { ej.r = ""; programarRed(); });
 
   // ------------------------------------------------------------------ FALLAS
   var ultimo = null, redF = null;
@@ -170,17 +175,22 @@
     $("f-err").innerHTML = listaMensajes(r.errores, r.avisos) + (r.items.length ? "<p class='nota pie'>" + r.items.length + " fallas" + (sin ? ", " + sin + " sin sentido de movimiento" : "") + ".</p>" : "");
     return r;
   }
+  var error = "", tC = null;
+  function programarCalculo() { clearTimeout(tC); tC = setTimeout(calcular, 700); }
   function calcular() {
-    var r = leerFallas(), B = +$("f-B").value;
-    $("f-estado").textContent = "Calculando…"; $("f-calcular").disabled = true;
+    clearTimeout(tC); var r = leerFallas(), B = +$("f-B").value; error = "";
+    $("f-vacio1").classList.toggle("oculto", r.items.length > 0);
+    if (!r.items.length) { ultimo = null; $("f-estado").textContent = ""; $("f-salida").classList.add("oculto"); $("f-tarjeta-tabla").classList.add("oculto"); $("f-tarjeta").classList.add("oculto"); $("f-vacio").classList.remove("oculto"); $("f-vacio").querySelector("p").textContent = "Pon tus fallas en Las fallas y aquí salen los esfuerzos."; return Marco.refrescar(); }
+    $("f-estado").textContent = "Calculando…"; $("f-calcular").disabled = true; Marco.refrescar();
     setTimeout(function () {
       var t0 = performance.now(), res = S.invertir(r.items, { B: B, Bdirecta: Math.min(B, 300), semilla: 2026 });
       $("f-calcular").disabled = false;
       $("f-estado").textContent = res.error ? "" : "Listo en " + f((performance.now() - t0) / 1000, 1) + " s.";
-      if (res.error) { $("f-salida").classList.add("oculto"); $("f-vacio").classList.remove("oculto"); $("f-vacio").querySelector("p").textContent = res.error; ultimo = null; return; }
+      $("f-tarjeta").classList.toggle("oculto", !!res.error); $("f-tarjeta-tabla").classList.toggle("oculto", !!res.error); error = res.error || "";
+      if (res.error) { $("f-salida").classList.add("oculto"); $("f-vacio").classList.remove("oculto"); $("f-vacio").querySelector("p").textContent = res.error; ultimo = null; Marco.refrescar(); return; }
       ultimo = { datos: r.items, res: res };
       $("f-vacio").classList.add("oculto"); $("f-salida").classList.remove("oculto");
-      mostrarFallas();
+      mostrarFallas(); Marco.refrescar();
     }, 30);
   }
   function solucion() { if (!ultimo) return null; var m = $("f-metodo").value; return ultimo.res[m] || ultimo.res.directa; }
@@ -267,30 +277,33 @@
     activarLectura(red, $("f-lectura"));
   }
   $("f-calcular").addEventListener("click", function () { calcular(); guardar(); });
-  $("f-metodo").addEventListener("change", function () { mostrarFallas(); guardar(); });
+  $("f-metodo").addEventListener("change", function () { mostrarFallas(); guardar(); Marco.refrescar(); });
   ["f-vista", "f-ret", "f-nubes"].forEach(function (id) { $(id).addEventListener("change", function () { dibujarFallas(); guardar(); }); });
   $("f-umbral").addEventListener("change", function () { mostrarFallas(); guardar(); });
-  $("f-festria").addEventListener("change", function () { notaFormato(); leerFallas(); guardar(); });
-  $("f-fplano").addEventListener("change", function () { leerFallas(); guardar(); });
+  $("f-festria").addEventListener("change", function () { notaFormato(); guardar(); calcular(); });
+  $("f-fplano").addEventListener("change", function () { guardar(); calcular(); });
   var tF = null;
-  $("f-texto").addEventListener("input", function () { clearTimeout(tF); tF = setTimeout(function () { leerFallas(); guardar(); }, 300); });
-  $("f-B").addEventListener("change", guardar);
+  $("f-texto").addEventListener("input", function () { ej.f = ""; clearTimeout(tF); tF = setTimeout(function () { leerFallas(); guardar(); programarCalculo(); }, 300); });
+  $("f-B").addEventListener("change", function () { guardar(); calcular(); });
   $("f-ejemplo").addEventListener("change", function () {
     var v = this.value; this.value = "";
     if (!v) return;
-    $("f-fplano").value = "dd"; $("f-festria").value = "tp"; notaFormato();
+    ponerFallas(v);
+  });
+  function ponerFallas(v) {
+    ej.f = v; $("f-fplano").value = "dd"; $("f-festria").value = "tp"; notaFormato();
     $("f-texto").value = v === "sint" ? Ej.fallasSinteticas() : Ej.ANGELIER[v].texto;
     calcular(); guardar();
-  });
-  abrirArchivo($("f-archivo"), $("f-texto"), function () { leerFallas(); guardar(); });
+  }
+  abrirArchivo($("f-archivo"), $("f-texto"), function () { ej.f = ""; calcular(); guardar(); });
 
   // ------------------------------------------------------------------ exportación
-  function svgActivo() { var c = pestana === "fallas" ? $("f-red") : $("r-red"); return c.querySelector("svg"); }
-  $("x-svg").addEventListener("click", function () { var s = svgActivo(); if (!s) return avisoEstado("No hay red que exportar en esta pestaña."); descargar("red-" + pestana + ".svg", Dib.svgTexto(s), "image/svg+xml"); });
-  $("x-png").addEventListener("click", function () { var s = svgActivo(); if (!s) return avisoEstado("No hay red que exportar en esta pestaña."); Dib.aPNG(s, 3, function (b) { descargar("red-" + pestana + ".png", b); }); });
+  function svgActivo() { var c = deFallas() ? $("f-red") : $("r-red"); return c.querySelector("svg"); }
+  $("x-svg").addEventListener("click", function () { var s = svgActivo(); if (!s) return avisoEstado("No hay red que exportar aquí."); descargar("red-" + pestana + ".svg", Dib.svgTexto(s), "image/svg+xml"); });
+  $("x-png").addEventListener("click", function () { var s = svgActivo(); if (!s) return avisoEstado("No hay red que exportar aquí."); Dib.aPNG(s, 3, function (b) { descargar("red-" + pestana + ".png", b); }); });
   $("x-csv").addEventListener("click", function () {
     var filas = [];
-    if (pestana === "fallas") {
+    if (deFallas()) {
       if (!ultimo) return avisoEstado("Primero calcula la inversión.");
       var sol = solucion(), usadas = ultimo.datos.filter(function (d) { return d.s; });
       filas.push(["metodo", $("f-metodo").value], ["n", ultimo.res.n]);
@@ -312,17 +325,27 @@
     if (url.length > 60000) return avisoEstado("Los datos son demasiado largos para un enlace; exporta el CSV.");
     (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { avisoEstado("Enlace copiado."); }, function () { prompt("Copia el enlace:", url); });
   });
-  $("x-borrar").addEventListener("click", function () { try { localStorage.removeItem(CLAVE); } catch (x) { /* nada */ } location.hash = ""; location.reload(); });
+  $("x-borrar").addEventListener("click", function () { try { localStorage.removeItem(CLAVE); } catch (x) { /* nada */ }
+    ["r-planos", "r-lineas", "f-texto"].forEach(function (id) { $(id).value = ""; }); ej.r = ej.f = ""; dibujarRed(); calcular(); Marco.borrar(); avisoEstado("Datos borrados.");
+  });
+
+  // ------------------------------------------------------------------ lo que usan las fichas y el informe
+  window.Estereo = {
+    abrirPanel: abrirPanel, valor: function (id) { return $(id).value; }, planos: function () { return datosR ? datosR.planos : []; }, lineas: function () { return datosR ? datosR.lineas : []; },
+    fallas: function () { return Da.leerFallas($("f-texto").value, $("f-fplano").value, $("f-festria").value, 10); }, ultimo: function () { return ultimo; }, solucion: solucion, error: function () { return error; }, calculando: function () { return $("f-calcular").disabled; }, umbral: function () { return num("f-umbral") || 30; },
+    ejemplo: function (cual) { return cual ? ej[cual] : ej.r || ej.f; }, mensajes: function (id) { return Array.from($(id).querySelectorAll("li")).map(function (l) { return l.textContent; }); }, avisos: function () { return ultimo ? Array.from($("f-resumen").querySelectorAll(".aviso")).map(function (p) { return p.textContent; }) : []; },
+    // Cambia un campo de la sección completa y vuelve a leer y calcular lo que dependa de él.
+    poner: function (id, v) { $(id).value = v; if (id === "r-planos" || id === "r-lineas") ej.r = ""; if (id === "f-texto") ej.f = ""; notaFormato(); if (id.charAt(0) === "r") { dibujarRed(); guardar(); } else { guardar(); if (id === "f-metodo") { mostrarFallas(); Marco.refrescar(); } else calcular(); } },
+    abrirEjemplo: function () { $("r-planos").value = Ej.pliegue(); $("r-lineas").value = ""; $("r-fplano").value = "dd"; $("r-cont-de").value = "polos"; ej.r = "pliegue"; dibujarRed(); ponerFallas("AVB"); }
+  };
 
   // ------------------------------------------------------------------ inicio
   var cargado = false;
   if (location.hash.indexOf("#d=") === 0) {
-    try { ponerEstado(JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(location.hash.slice(3))))))); cargado = true; } catch (x) { avisoEstado("El enlace no se pudo leer."); }
+    try { ponerEstado(JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(location.hash.slice(3))))))); cargado = true; history.replaceState(null, "", location.pathname + location.search + "#red"); } catch (x) { avisoEstado("El enlace no se pudo leer."); }
   }
-  if (!cargado) { try { var g = localStorage.getItem(CLAVE); if (g) { ponerEstado(JSON.parse(g)); cargado = true; } } catch (x) { /* nada */ } }
-  if (!cargado) estadoInicial();
+  if (!cargado) { try { var g = localStorage.getItem(CLAVE); if (g) { ponerEstado(quitarInicial(JSON.parse(g))); } } catch (x) { /* nada */ } }
   notaFormato();
   dibujarRed();
-  leerFallas();
-  if ($("f-texto").value.trim()) calcular();
+  calcular();
 })();
