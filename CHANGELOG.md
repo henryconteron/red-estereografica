@@ -4,6 +4,7 @@ Lo más reciente va primero. En negrita, lo que puede cambiar un resultado anter
 
 ## Sin publicar
 
+- La página abre sin conexión después de la primera visita y se puede instalar en el celular o en el computador.
 - Se incorpora `geo-nucleo` 0.3.0. Se conservan los formatos de orientación, la validación de columnas vacías y la protección de las etiquetas del CSV.
 - **Al cambiar las fallas, el CSV, las figuras y el informe esperan al cálculo nuevo.** Antes podían salir con los esfuerzos de las fallas anteriores.
 - El CSV deja vacío SHmax cuando no está definido; antes escribía un azimut sin sentido.
