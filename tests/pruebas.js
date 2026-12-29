@@ -215,6 +215,39 @@ seccion("Agia Varvara contra Angelier (1990, tabla 2, exploración 4-D)");
   cerca(d.phi, 0.30, 0.03, "Φ publicado"); cerca(d.desajusteMedio, 7, 0.6, "desajuste medio publicado");
 })();
 
+seccion("Tymbaki y Arroyo Montado contra Angelier (1990, tabla 1, inversión directa)");
+(function () {
+  // Inversión directa de Angelier (1990), escrita aquí aparte: minimiza la suma de |λs − τ|² con λ = √3/2 y el tensor
+  // [cos ψ, α, γ; α, cos(ψ + 2π/3), β; γ, β, cos(ψ + 4π/3)]. Con ψ fijo es un problema lineal en α, β, γ.
+  var L = Math.sqrt(3) / 2;
+  function tau(T, n) { var t = T.map(function (f) { return G.dot(f, n); }), m = G.dot(t, n); return t.map(function (v, i) { return v - m * n[i]; }); }
+  function tensor(ps, x) { return [[Math.cos(ps), x[0], x[2]], [x[0], Math.cos(ps + 2 * Math.PI / 3), x[1]], [x[2], x[1], Math.cos(ps + 4 * Math.PI / 3)]]; }
+  var BASE = [[[0, 1, 0], [1, 0, 0], [0, 0, 0]], [[0, 0, 0], [0, 0, 1], [0, 1, 0]], [[0, 0, 1], [0, 0, 0], [1, 0, 0]]];
+  function det(m) { return G.dot(m[0], G.cross(m[1], m[2])); }
+  function cramer(A, b) { var d = det(A); return [0, 1, 2].map(function (c) { return det(A.map(function (f, i) { return f.map(function (v, j) { return j === c ? b[i] : v; }); })) / d; }); }
+  function conPsi(F, ps) {
+    var A = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], b = [0, 0, 0], T0 = tensor(ps, [0, 0, 0]);
+    F.forEach(function (f) {
+      var r = tau(T0, f.n).map(function (v, i) { return -L * f.s[i] - v; }), J = BASE.map(function (B) { return tau(B, f.n); }); // compresión positiva: τ se opone a la estría
+      for (var i = 0; i < 3; i++) { b[i] += G.dot(J[i], r); for (var j = 0; j < 3; j++) A[i][j] += G.dot(J[i], J[j]); }
+    });
+    var T = tensor(ps, cramer(A, b)), c = 0;
+    F.forEach(function (f) { tau(T, f.n).forEach(function (v, i) { c += Math.pow(-L * f.s[i] - v, 2); }); });
+    return { T: T, c: c };
+  }
+  function invd(F) { var m = null; for (var g = 0; g < 3600; g++) { var r = conPsi(F, g * Math.PI / 1800); if (!m || r.c < m.c) m = r; } return m; }
+  // σ1, σ2, σ3 (dirección, inmersión), Φ y RUP (%) publicados.
+  [["TYM", [[232, 80], [55, 10], [325, 0]], 0.23, 35], ["MD1", [[17, 78], [191, 12], [281, 1]], 0.52, 44]].forEach(function (q) {
+    var F = Da.leerFallas(Ej.ANGELIER[q[0]].texto, "dd", "tp").items, r = invd(F), p = S.principales(r.T), rup = 0;
+    q[1].forEach(function (e, k) { var a = G.anguloEjes(p.ejes[k], G.lineaAVector(e[0], e[1])); ok(a < 3, q[0] + ": σ" + (k + 1) + " de la inversión directa a " + a.toFixed(1) + "° del publicado"); });
+    F.forEach(function (f) { rup += Math.hypot.apply(null, tau(r.T, f.n).map(function (v, i) { return -L * f.s[i] - v; })) / L; }); rup *= 100 / F.length;
+    cerca(p.phi, q[2], 0.03, q[0] + ": Φ de la inversión directa"); cerca(rup, q[3], 3, q[0] + ": RUP publicado");
+    // La búsqueda de la página minimiza el ángulo, no υ: se parece al publicado y ajusta los ángulos al menos igual.
+    var d = S.invertir(F, { B: 0, Bdirecta: 0 }).directa;
+    q[1].forEach(function (e, k) { var a = G.anguloEjes(d.ejes[k], G.lineaAVector(e[0], e[1])); ok(a < 12, q[0] + ": σ" + (k + 1) + " de la página a " + a.toFixed(1) + "° del publicado"); console.log("  " + q[0] + " σ" + (k + 1) + ": página a " + a.toFixed(1) + "° del publicado"); });
+  });
+})();
+
 seccion("remuestreo con ruido");
 (function () {
   var ej = S.ejesDesdeAngulos(300 * G.RAD, 80 * G.RAD, 20 * G.RAD), fs1 = S.sinteticas(ej, 0.4, 40, 8, 77);

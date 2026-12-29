@@ -33,7 +33,7 @@ La pestaña **Metodología** tiene las convenciones, las ecuaciones, la verifica
 ## Verificación
 
 ```
-node tests/pruebas.js      # 401 pruebas, menos de 1 s (Node 18+)
+node tests/pruebas.js      # 417 pruebas, menos de 1 s (Node 18+)
 ```
 
 - Polos de 40 planos idénticos a los de mplstereonet 0.6.3, y sumas de los núcleos de conteo de Kamb y de Vollmer idénticas hasta la sexta decimal (referencia en `tests/referencias/mplstereonet.json`, generada con `tests/python/comparar_mplstereonet.py`).
@@ -42,9 +42,10 @@ node tests/pruebas.js      # 401 pruebas, menos de 1 s (Node 18+)
 - Los conos del 95 % contuvieron el eje verdadero en el 92–94 % de 3600 poblaciones sintéticas (hasta 88 % en el peor caso, con pocas fallas y Φ cerca de 0): `node tests/cobertura.js`, unos 9 minutos.
 - La inversión de Michael coincide con una implementación independiente en numpy (`tests/python/michael_numpy.py`, escrita desde las ecuaciones de Vavryčuk, 2014) para los cuatro conjuntos de Angelier (1990).
 - En Agia Varvara (33 fallas) la búsqueda directa da σ1 074/73, σ2 240/17, σ3 331/04, Φ = 0,29 y desajuste medio de 7,1°. Angelier (1990, tabla 2, exploración 4-D) publicó 073/73, 240/17, 331/04, 0,30 y 7°.
+- En Tymbaki (38 fallas) y Arroyo Montado (20), la inversión directa de Angelier (1990), escrita aparte en las pruebas, reproduce los ejes publicados en su tabla 1 a menos de 3° y Φ a menos de 0,03. La búsqueda de la página, que minimiza el ángulo, queda a entre 5 y 11° de esos ejes.
 - SHmax comparado con una búsqueda numérica del máximo esfuerzo horizontal.
 
-**No verificado:** los resultados de Tymbaki, Arroyo Montado y Kamogawa no se compararon con los que publicó Angelier (1990), porque no se pudo consultar el artículo completo; los valores de Agia Varvara salen de un extracto. Los datos vienen del paquete de R structr y su sentido de movimiento se interpreta como «el techo se mueve hacia la dirección escrita». Tampoco se comparó con Win-Tensor, FaultKin ni STRESSINVERSE.
+**No verificado:** el resultado de Kamogawa no se comparó con el que publicó Angelier (1990); los valores de los otros tres sitios salen de extractos del artículo. Los datos vienen del paquete de R structr y su sentido de movimiento se interpreta como «el techo se mueve hacia la dirección escrita». Tampoco se comparó con Win-Tensor, FaultKin ni STRESSINVERSE.
 
 ## Archivos
 

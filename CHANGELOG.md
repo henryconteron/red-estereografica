@@ -11,6 +11,7 @@ Lo más reciente va primero. En negrita, lo que puede cambiar un resultado anter
 - Un enlace ya no pisa lo que tienes guardado: si hay trabajo tuyo, se abre aparte, solo en esa pestaña, y «Guardar como mío» lo deja como propio. Funciona también con la página ya abierta, y «atrás» y «adelante» devuelven lo que tocaba.
 - Una dirección dañada ya no impide abrir la página.
 - Un número escrito a medias en una ficha, como `1 2` o `0x10`, se rechaza en vez de leerse como otro.
+- Tymbaki y Arroyo Montado ya están comparados con los ejes que publicó Angelier (1990): los datos y el sentido de movimiento quedan confirmados. Falta Kamogawa.
 - La inversión de Agia Varvara coincide con la publicada por Angelier (1990): ejes a menos de 2°, Φ 0,29 frente a 0,30. La metodología lo dice, junto con lo que falta comparar.
 - El cálculo no cambia.
 
