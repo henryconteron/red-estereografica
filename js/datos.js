@@ -38,10 +38,26 @@
   function esNumero(f) { return /^[+-]?\d+(\.\d+)?$/.test(String(f).replace(",", ".")); }
   function esAzimut(f) { return isFinite(G.leerAzimut(f)); }
   function esCuadrante(f) { return isFinite(G.azimutCuadrante(f)); }
-  function lineasDe(texto) {
-    return String(texto || "").split(/\r?\n/).map(function (l, i) { return { n: i + 1, t: l.replace(/#.*$/, "").trim() }; }).filter(function (l) { return l.t; });
+  function lineasDe(texto, errores) {
+    var filas = [];
+    String(texto || "").split(/\r\n?|\n/).forEach(function (l, i) {
+      // Conservar tabuladores hasta comprobar los huecos. Un separador final puede ser una etiqueta vacía.
+      var t = l.replace(/#.*$/, "");
+      if (!t.trim()) return;
+      if (/^[^\S\t]*[;,\t/]|[;,\t/][^\S\t]*[;,\t/]/.test(t)) {
+        errores.push({ linea: i + 1, texto: "hay una columna vacía, revisa los separadores" });
+        return;
+      }
+      filas.push({ n: i + 1, t: t.trim() });
+    });
+    return filas;
   }
-  var num = N.numero;
+  function num(t) {
+    var v = N.numero(t);
+    // Con el núcleo anterior, una cantidad demasiado pequeña podía parecer un ángulo de cero grados.
+    if (v === 0 && /[1-9]/.test(String(t).split(/[eE]/)[0])) return NaN;
+    return v;
+  }
 
   /** Lee un plano desde las fichas f a partir de la posición i. Devuelve {dd, dip, usadas} o {error}. */
   function leerPlano(f, i, formato) {
@@ -72,7 +88,7 @@
   function leerPlanos(texto, formato) {
     modoFallas = false;
     var items = [], errores = [];
-    lineasDe(texto).forEach(function (l) {
+    lineasDe(texto, errores).forEach(function (l) {
       var f = fichas(l.t), p = leerPlano(f, 0, formato);
       if (p.error) { errores.push({ linea: l.n, texto: p.error }); return; }
       var resto = f.slice(p.usadas);
@@ -85,7 +101,7 @@
   /** Líneas: dirección de inmersión e inmersión (o "inmersión/dirección" si formato = "pt"). */
   function leerLineas(texto, formato) {
     var items = [], errores = [];
-    lineasDe(texto).forEach(function (l) {
+    lineasDe(texto, errores).forEach(function (l) {
       var f = fichas(l.t);
       if (f.length < 2) { errores.push({ linea: l.n, texto: "faltan datos" }); return; }
       var a = f[0], b = f[1];
@@ -108,7 +124,7 @@
     modoFallas = true;
     tolerancia = tolerancia === undefined ? 10 : tolerancia;
     var items = [], errores = [], avisos = [];
-    lineasDe(texto).forEach(function (l) {
+    lineasDe(texto, errores).forEach(function (l) {
       var f = fichas(l.t), p = leerPlano(f, 0, formatoPlano);
       if (p.error) { errores.push({ linea: l.n, texto: p.error }); return; }
       var i = p.usadas, n = G.normalPlano(p.dd, p.dip), it = { linea: l.n, dd: p.dd, dip: p.dip, n: n, sentido: "?" };

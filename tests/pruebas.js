@@ -208,6 +208,13 @@ if (RM) Object.keys(RM).forEach(function (k) {
   [0, 1, 2].forEach(function (q) { ok(G.anguloEjes(p.ejes[q], RM[k].ejes[q]) < 0.5, k + ": eje " + (q + 1) + " igual al de numpy"); });
 });
 
+seccion("Agia Varvara contra Angelier (1990, tabla 2, exploración 4-D)");
+(function () {
+  var d = S.invertir(Da.leerFallas(Ej.ANGELIER.AVB.texto, "dd", "tp").items, { B: 0, Bdirecta: 0 }).directa;
+  [[73, 73], [240, 17], [331, 4]].forEach(function (p, k) { var a = G.anguloEjes(d.ejes[k], G.lineaAVector(p[0], p[1])); ok(a < 2, "σ" + (k + 1) + " a " + a.toFixed(1) + "° del publicado"); });
+  cerca(d.phi, 0.30, 0.03, "Φ publicado"); cerca(d.desajusteMedio, 7, 0.6, "desajuste medio publicado");
+})();
+
 seccion("remuestreo con ruido");
 (function () {
   var ej = S.ejesDesdeAngulos(300 * G.RAD, 80 * G.RAD, 20 * G.RAD), fs1 = S.sinteticas(ej, 0.4, 40, 8, 77);

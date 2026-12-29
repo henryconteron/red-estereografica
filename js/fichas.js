@@ -195,7 +195,7 @@
   // ---------------------------------------------------------------- informe
   var EJ = { AVB: "Agia Varvara, Creta (Angelier, 1990)", TYM: "Tymbaki, Creta (Angelier, 1990)", KAM: "Kamogawa, Japón (Angelier, 1990)", MD1: "Arroyo Montado, México (Angelier, 1990)" };
   function informe(ancho) {
-    var pl = B.planos(), li = B.lineas(), fl = fallas(), s = B.solucion(), cif = [], sec = [], sup = [], fal = [], rev = [], bien = [], refs = [], t, ej = [];
+    B.alDia(); var pl = B.planos(), li = B.lineas(), fl = fallas(), s = B.solucion(), cif = [], sec = [], sup = [], fal = [], rev = [], bien = [], refs = [], t, ej = [];
     if (B.ejemplo("r")) ej.push("Los planos y líneas son de ejemplo, inventados para probar la página."); if (B.ejemplo("f")) ej.push("Las fallas son " + (EJ[B.ejemplo("f")] ? "un caso publicado: " + EJ[B.ejemplo("f")] : "de ejemplo, inventadas para probar la página") + ".");
     if (pl.length) cif.push(["planos", "Planos", String(pl.length), ""]); if (li.length) cif.push(["planos", "Líneas", String(li.length), ""]);
     if (pl.length + li.length) {

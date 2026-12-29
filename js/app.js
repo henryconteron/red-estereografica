@@ -40,8 +40,16 @@
     "f-texto", "f-fplano", "f-festria", "f-metodo", "f-B", "f-umbral", "f-ret", "f-nubes", "f-vista"];
   var ej = { r: "", f: "" }; // qué ejemplo está puesto, para no confundirlo con medidas
   function leerEstado() { var e = { v: 2, ejR: ej.r, ejF: ej.f }; CAMPOS.forEach(function (id) { var el = $(id); e[id] = el.type === "checkbox" ? el.checked : el.value; }); return e; }
-  function ponerEstado(e) { ej.r = String(e.ejR || ""); ej.f = String(e.ejF || ""); CAMPOS.forEach(function (id) { if (e[id] === undefined) return; var el = $(id); if (el.type === "checkbox") el.checked = !!e[id]; else el.value = e[id]; }); }
-  function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(leerEstado())); } catch (x) { /* sin almacenamiento */ } }
+  // Una opción que ya no existe, o un valor de otro tipo, deja el campo como estaba.
+  function ponerEstado(e) {
+    ej.r = e.ejR === "pliegue" || e.ejR === "lineas" ? e.ejR : ""; ej.f = e.ejF === "sint" || typeof e.ejF === "string" && Object.hasOwn(Ej.ANGELIER, e.ejF) ? e.ejF : "";
+    CAMPOS.forEach(function (id) {
+      var v = e[id], el = $(id); if (el.type === "checkbox") { if (typeof v === "boolean") el.checked = v; return; }
+      if (typeof v === "number") v = String(v); if (typeof v !== "string") return;
+      if (el.tagName !== "SELECT" || Array.from(el.options).some(function (o) { return o.value === v; })) el.value = v;
+    });
+  }
+  function guardar() { Marco.guardarEn(CLAVE, JSON.stringify(leerEstado())); }
   // La versión anterior abría con dos ejemplos y los guardaba: si siguen intactos, no son datos de la persona.
   function quitarInicial(e) {
     if (e.v === 2) return e; if (e["r-planos"] === Ej.pliegue() && !(e["r-lineas"] || "").trim()) e["r-planos"] = "";
@@ -138,7 +146,8 @@
     red.svg.addEventListener("click", leer);
   }
   var tR = null;
-  function programarRed() { clearTimeout(tR); tR = setTimeout(function () { dibujarRed(); guardar(); }, 250); }
+  function programarRed() { clearTimeout(tR); tR = setTimeout(alDiaRed, 250); }
+  function alDiaRed() { clearTimeout(tR); tR = null; dibujarRed(); guardar(); }
   ["r-planos", "r-lineas"].forEach(function (id) { $(id).addEventListener("input", function () { ej.r = ""; programarRed(); }); });
   ["r-fplano", "r-flinea", "r-proy", "r-como", "r-cont-de", "r-metodo", "r-unidad", "r-k", "r-desde", "r-paso", "r-ret", "r-media", "r-ajuste"].forEach(function (id) { $(id).addEventListener("change", programarRed); });
   $("r-unidad").addEventListener("change", function () {
@@ -175,14 +184,16 @@
     $("f-err").innerHTML = listaMensajes(r.errores, r.avisos) + (r.items.length ? "<p class='nota pie'>" + r.items.length + " fallas" + (sin ? ", " + sin + " sin sentido de movimiento" : "") + ".</p>" : "");
     return r;
   }
-  var error = "", tC = null;
+  // «porCalcular»: las fallas o las opciones cambiaron y la solución en pantalla todavía es la anterior.
+  var error = "", tC = null, porCalcular = false, vez = 0;
   function programarCalculo() { clearTimeout(tC); tC = setTimeout(calcular, 700); }
   function calcular() {
-    clearTimeout(tC); var r = leerFallas(), B = +$("f-B").value; error = "";
+    clearTimeout(tC); clearTimeout(tF); tC = tF = null; var esta = ++vez; porCalcular = false; var r = leerFallas(), B = +$("f-B").value; error = "";
     $("f-vacio1").classList.toggle("oculto", r.items.length > 0);
-    if (!r.items.length) { ultimo = null; $("f-estado").textContent = ""; $("f-salida").classList.add("oculto"); $("f-tarjeta-tabla").classList.add("oculto"); $("f-tarjeta").classList.add("oculto"); $("f-vacio").classList.remove("oculto"); $("f-vacio").querySelector("p").textContent = "Pon tus fallas en Las fallas y aquí salen los esfuerzos."; return Marco.refrescar(); }
-    $("f-estado").textContent = "Calculando…"; $("f-calcular").disabled = true; Marco.refrescar();
+    if (!r.items.length) { ultimo = null; $("f-calcular").disabled = false; $("f-estado").textContent = ""; $("f-salida").classList.add("oculto"); $("f-tarjeta-tabla").classList.add("oculto"); $("f-tarjeta").classList.add("oculto"); $("f-vacio").classList.remove("oculto"); $("f-vacio").querySelector("p").textContent = "Pon tus fallas en Las fallas y aquí salen los esfuerzos."; return Marco.refrescar(); }
+    $("f-estado").textContent = "Calculando…"; $("f-calcular").disabled = true; porCalcular = true; Marco.refrescar();
     setTimeout(function () {
+      if (esta !== vez) return; porCalcular = false;
       var t0 = performance.now(), res = S.invertir(r.items, { B: B, Bdirecta: Math.min(B, 300), semilla: 2026 });
       $("f-calcular").disabled = false;
       $("f-estado").textContent = res.error ? "" : "Listo en " + f((performance.now() - t0) / 1000, 1) + " s.";
@@ -283,7 +294,7 @@
   $("f-festria").addEventListener("change", function () { notaFormato(); guardar(); calcular(); });
   $("f-fplano").addEventListener("change", function () { guardar(); calcular(); });
   var tF = null;
-  $("f-texto").addEventListener("input", function () { ej.f = ""; clearTimeout(tF); tF = setTimeout(function () { leerFallas(); guardar(); programarCalculo(); }, 300); });
+  $("f-texto").addEventListener("input", function () { ej.f = ""; porCalcular = true; clearTimeout(tC); clearTimeout(tF); tF = setTimeout(function () { tF = null; leerFallas(); guardar(); programarCalculo(); }, 300); });
   $("f-B").addEventListener("change", function () { guardar(); calcular(); });
   $("f-ejemplo").addEventListener("change", function () {
     var v = this.value; this.value = "";
@@ -298,26 +309,36 @@
   abrirArchivo($("f-archivo"), $("f-texto"), function () { ej.f = ""; calcular(); guardar(); });
 
   // ------------------------------------------------------------------ exportación
+  // Antes de guardar un archivo o un enlace: lo que quedó por redibujar se redibuja, y con las fallas a medio calcular se espera.
+  function alDia() {
+    if (tR) alDiaRed();
+    if (deFallas() && porCalcular) { if (tC || tF) calcular(); avisoEstado("Los esfuerzos se están calculando. Prueba otra vez en un momento."); return false; }
+    return true;
+  }
   function svgActivo() { var c = deFallas() ? $("f-red") : $("r-red"); return c.querySelector("svg"); }
-  $("x-svg").addEventListener("click", function () { var s = svgActivo(); if (!s) return avisoEstado("No hay red que exportar aquí."); descargar("red-" + pestana + ".svg", Dib.svgTexto(s), "image/svg+xml"); });
-  $("x-png").addEventListener("click", function () { var s = svgActivo(); if (!s) return avisoEstado("No hay red que exportar aquí."); Dib.aPNG(s, 3, function (b) { descargar("red-" + pestana + ".png", b); }); });
+  $("x-svg").addEventListener("click", function () { if (!alDia()) return; var s = svgActivo(); if (!s) return avisoEstado("No hay red que exportar aquí."); descargar("red-" + pestana + ".svg", Dib.svgTexto(s), "image/svg+xml"); });
+  $("x-png").addEventListener("click", function () { if (!alDia()) return; var s = svgActivo(); if (!s) return avisoEstado("No hay red que exportar aquí."); Dib.aPNG(s, 3, function (b) { descargar("red-" + pestana + ".png", b); }); });
+  // Las etiquetas son texto incluso cuando comienzan por un signo de fórmula.
+  function etiquetaCSV(t) {
+    return /^[\s\x00-\x1f]*[=+@＝＋＠－-]/.test(t) ? "'" + t : t;
+  }
   $("x-csv").addEventListener("click", function () {
-    var filas = [];
+    if (!alDia()) return; var filas = [];
     if (deFallas()) {
       if (!ultimo) return avisoEstado("Primero calcula la inversión.");
       var sol = solucion(), usadas = ultimo.datos.filter(function (d) { return d.s; });
       filas.push(["metodo", $("f-metodo").value], ["n", ultimo.res.n]);
       ["sigma1", "sigma2", "sigma3"].forEach(function (n, k) { filas.push([n + "_direccion", f(sol.lineas[k].trend, 1)], [n + "_inmersion", f(sol.lineas[k].plunge, 1)]); if (sol.remuestreo) filas.push([n + "_cono95", f(sol.remuestreo.conos[k], 1)]); });
-      filas.push(["phi", f(sol.phi, 3)], ["R_prima", f(sol.regimen.Rprima, 3)], ["SHmax", f(sol.shmax.azimut, 1)], ["desajuste_medio", f(sol.desajusteMedio, 2)], []);
+      filas.push(["phi", f(sol.phi, 3)], ["R_prima", f(sol.regimen.Rprima, 3)], ["SHmax", sol.shmax.indefinido ? "" : f(sol.shmax.azimut, 1)], ["desajuste_medio", f(sol.desajusteMedio, 2)], []);
       filas.push(["fila", "dir_buz", "buz", "estria_dir", "estria_inm", "sentido", "rake", "desajuste", "sigma_n", "tau"]);
       usadas.forEach(function (d, i) { var l = G.vectorALinea(d.s), x = sol.fallas[i]; filas.push([d.linea, f(d.dd, 1), f(d.dip, 1), f(l.trend, 1), f(l.plunge, 1), d.sentido, f(d.rake, 1), f(x.desajuste, 2), f(x.sn, 4), f(x.tau, 4)]); });
     } else {
       if (!datosR) return avisoEstado("No hay datos.");
       filas.push(["tipo", "dir_buz_o_dir", "buz_o_inm", "polo_dir", "polo_inm", "etiqueta"]);
-      datosR.planos.forEach(function (p) { var l = G.vectorALinea(G.poloPlano(p.dd, p.dip)); filas.push(["plano", f(p.dd, 1), f(p.dip, 1), f(l.trend, 1), f(l.plunge, 1), p.etiqueta]); });
-      datosR.lineas.forEach(function (l) { filas.push(["linea", f(l.trend, 1), f(l.plunge, 1), "", "", l.etiqueta]); });
+      datosR.planos.forEach(function (p) { var l = G.vectorALinea(G.poloPlano(p.dd, p.dip)); filas.push(["plano", f(p.dd, 1), f(p.dip, 1), f(l.trend, 1), f(l.plunge, 1), etiquetaCSV(p.etiqueta)]); });
+      datosR.lineas.forEach(function (l) { filas.push(["linea", f(l.trend, 1), f(l.plunge, 1), "", "", etiquetaCSV(l.etiqueta)]); });
     }
-    descargar("resultados-" + pestana + ".csv", filas.map(function (r) { return r.map(function (c) { c = String(c === undefined ? "" : c); return /[",;\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(","); }).join("\n"), "text/csv");
+    descargar("resultados-" + pestana + ".csv", "\ufeff" + N.csv(filas), "text/csv;charset=utf-8");
   });
   $("x-enlace").addEventListener("click", function () {
     var e = leerEstado(), txt = JSON.stringify(e);
@@ -325,14 +346,14 @@
     if (url.length > 60000) return avisoEstado("Los datos son demasiado largos para un enlace; exporta el CSV.");
     (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { avisoEstado("Enlace copiado."); }, function () { prompt("Copia el enlace:", url); });
   });
-  $("x-borrar").addEventListener("click", function () { try { localStorage.removeItem(CLAVE); } catch (x) { /* nada */ }
+  $("x-borrar").addEventListener("click", function () { clearTimeout(tR); tR = null; Marco.guardarEn(CLAVE, null);
     ["r-planos", "r-lineas", "f-texto"].forEach(function (id) { $(id).value = ""; }); ej.r = ej.f = ""; dibujarRed(); calcular(); Marco.borrar(); avisoEstado("Datos borrados.");
   });
 
   // ------------------------------------------------------------------ lo que usan las fichas y el informe
   window.Estereo = {
-    abrirPanel: abrirPanel, valor: function (id) { return $(id).value; }, planos: function () { return datosR ? datosR.planos : []; }, lineas: function () { return datosR ? datosR.lineas : []; },
-    fallas: function () { return Da.leerFallas($("f-texto").value, $("f-fplano").value, $("f-festria").value, 10); }, ultimo: function () { return ultimo; }, solucion: solucion, error: function () { return error; }, calculando: function () { return $("f-calcular").disabled; }, umbral: function () { return num("f-umbral") || 30; },
+    abrirPanel: abrirPanel, alDia: function () { if (tR) alDiaRed(); }, valor: function (id) { return $(id).value; }, planos: function () { return datosR ? datosR.planos : []; }, lineas: function () { return datosR ? datosR.lineas : []; },
+    fallas: function () { return Da.leerFallas($("f-texto").value, $("f-fplano").value, $("f-festria").value, 10); }, ultimo: function () { return porCalcular ? null : ultimo; }, solucion: function () { return porCalcular ? null : solucion(); }, error: function () { return error; }, calculando: function () { return porCalcular; }, umbral: function () { return num("f-umbral") || 30; },
     ejemplo: function (cual) { return cual ? ej[cual] : ej.r || ej.f; }, mensajes: function (id) { return Array.from($(id).querySelectorAll("li")).map(function (l) { return l.textContent; }); }, avisos: function () { return ultimo ? Array.from($("f-resumen").querySelectorAll(".aviso")).map(function (p) { return p.textContent; }) : []; },
     // Cambia un campo de la sección completa y vuelve a leer y calcular lo que dependa de él.
     poner: function (id, v) { $(id).value = v; if (id === "r-planos" || id === "r-lineas") ej.r = ""; if (id === "f-texto") ej.f = ""; notaFormato(); if (id.charAt(0) === "r") { dibujarRed(); guardar(); } else { guardar(); if (id === "f-metodo") { mostrarFallas(); Marco.refrescar(); } else calcular(); } },
@@ -340,11 +361,14 @@
   };
 
   // ------------------------------------------------------------------ inicio
-  var cargado = false;
-  if (location.hash.indexOf("#d=") === 0) {
-    try { ponerEstado(JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(location.hash.slice(3))))))); cargado = true; history.replaceState(null, "", location.pathname + location.search + "#red"); } catch (x) { avisoEstado("El enlace no se pudo leer."); }
-  }
-  if (!cargado) { try { var g = localStorage.getItem(CLAVE); if (g) { ponerEstado(quitarInicial(JSON.parse(g))); } } catch (x) { /* nada */ } }
+  function objeto(e) { return e && typeof e === "object" && !Array.isArray(e) ? e : null; }
+  var enlace = Marco.sesion({
+    clave: CLAVE, ancla: "red", leer: function (t) { var o = objeto(JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(t)))))); return o && (typeof o["r-planos"] === "string" || typeof o["f-texto"] === "string") ? o : null; },
+    propio: function (t) { var e = quitarInicial(JSON.parse(t)); return !e.ejR && !!((e["r-planos"] || "") + (e["r-lineas"] || "")).trim() || !e.ejF && !!(e["f-texto"] || "").trim(); }
+  });
+  if (enlace.malo) avisoEstado("El enlace no se pudo leer.");
+  if (enlace.datos) { ponerEstado(enlace.datos); guardar(); }
+  else { try { var g = objeto(JSON.parse(Marco.guardado(CLAVE) || "null")); if (g) ponerEstado(quitarInicial(g)); } catch (x) { /* nada */ } }
   notaFormato();
   dibujarRed();
   calcular();
