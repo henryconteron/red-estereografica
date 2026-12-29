@@ -2,7 +2,7 @@
 
 Lo más reciente va primero. En negrita, lo que puede cambiar un resultado anterior.
 
-## Sin publicar
+## 2026-12-29
 
 - La página abre sin conexión después de la primera visita y se puede instalar en el celular o en el computador.
 - Se incorpora `geo-nucleo` 0.3.0. Se conservan los formatos de orientación, la validación de columnas vacías y la protección de las etiquetas del CSV.
