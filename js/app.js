@@ -228,6 +228,8 @@
     }
     var k = res.cinematica;
     h += "<p class='nota'>Ejes cinemáticos medios (Bingham enlazado): P " + lin(G.vectorALinea(k.P)) + ", T " + lin(G.vectorALinea(k.T)) + ", B " + lin(G.vectorALinea(k.B)) + ". Plano de falla equivalente: " + pla(k.planos[0]) + " o " + pla(k.planos[1]) + ".</p>";
+    // Una falla sola da 0.5. Muy por debajo, los ejes P de unas son los T de otras y la media no dice nada (0.1 es un criterio propio).
+    if (Math.max(k.valores[0], -k.valores[2]) < 0.1) avisos.push("Los ejes P y T medios casi se anulan: hay fallas con sentidos opuestos. Sepáralas en grupos antes de usarlos.");
     h += avisos.map(function (a) { return "<p class='aviso'>" + esc(a) + "</p>"; }).join("");
     $("f-resumen").innerHTML = h;
     dibujarFallas();

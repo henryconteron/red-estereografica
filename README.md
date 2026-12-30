@@ -44,9 +44,10 @@ node tests/pruebas.js      # 417 pruebas, menos de 1 s (Node 18+)
 - En Agia Varvara (33 fallas) la búsqueda directa da σ1 074/73, σ2 240/17, σ3 331/04, Φ = 0,29 y desajuste medio de 7,1°. Angelier (1990, tabla 2, exploración 4-D) publicó 073/73, 240/17, 331/04, 0,30 y 7°.
 - En Tymbaki (38 fallas) y Arroyo Montado (20), la inversión directa de Angelier (1990), escrita aparte en las pruebas, da los ejes de su tabla 1 con diferencias de 0 a 2° y Φ a menos de 0,03. La búsqueda de la página, que minimiza el ángulo, queda a entre 3 y 10° de esos ejes.
 - Falla por falla, el desajuste medio de los cuatro sitios repite el publicado: 13,2° contra 12,9°, 13,2° contra 12,2°, 22,0° contra 19,9° y 19,7° contra 19,7° (Kamogawa).
+- Contra FaultKin 8 (Kelsch, 2023): el eje T de 303 fallas coincide en todas a 1° o menos, y el eje T medio de siete de nueve grupos a 0,5° o menos. De los otros dos, uno queda a 9° y el otro mezcla fallas de sentidos opuestos.
 - SHmax comparado con una búsqueda numérica del máximo esfuerzo horizontal.
 
-**Datos corregidos:** los ejemplos vienen del paquete de R structr, con nueve fallas mal transcritas (siete en Kamogawa) que se corrigieron con los estimadores que publica el artículo para cada falla. **No verificado:** los ejes publicados de Kamogawa y la comparación con Win-Tensor o FaultKin.
+**Datos corregidos:** los ejemplos vienen del paquete de R structr, con nueve fallas mal transcritas (siete en Kamogawa) que se corrigieron con los estimadores que publica el artículo para cada falla. **No verificado:** los ejes publicados de Kamogawa y la comparación con Win-Tensor.
 
 ## Archivos
 

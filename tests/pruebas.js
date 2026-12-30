@@ -299,6 +299,29 @@ var bf = S.binghamEnlazado([fN]); ok(G.anguloEjes(bf.P, pt.P) < 1e-9 && G.angulo
   var rd = S.rejillaDiedros(fs2, { n: 31, puntosMax: 2000 }); ok(rd.max === 100 && rd.min === 0, "diedros: máximo 100 % y mínimo 0 %");
 })();
 
+seccion("FaultKin 8 (Kelsch, 2023)");
+(function () {
+  var K = JSON.parse(fs.readFileSync(path.join(__dirname, "referencias/faultkin.json"), "utf8")), grupos = {}, peor = 0;
+  function dif(a, b) { return Math.abs(((a - b) % 360 + 540) % 360 - 180); }
+  var fallas303 = K.fallas.map(function (q) {
+    var it = Da.leerFallas(q[0] + " " + q[1] + " " + q[2], "rhr", "rake").items[0], t = G.vectorALinea(S.ejesPT(it).T), d = dif(t.trend, q[3]);
+    if (t.plunge < 8) d = Math.min(d, 180 - d); // casi horizontal: el extremo que se nombra puede ser el otro
+    peor = Math.max(peor, d);
+    if (q[4]) (grupos[q[4]] = grupos[q[4]] || []).push(it);
+    return it;
+  });
+  ok(fallas303.length === 303 && peor < 1.01, "eje T de 303 fallas: la mayor diferencia es " + peor.toFixed(2) + "°");
+  var cerca = 0;
+  Object.keys(K.T_grupos).forEach(function (g) {
+    var b = S.binghamEnlazado(grupos[g]), d = dif(G.vectorALinea(b.T).trend, K.T_grupos[g][0]); d = Math.min(d, 180 - d);
+    ok(grupos[g].length === K.T_grupos[g][1], g + ": " + grupos[g].length + " fallas");
+    if (g === "Black Gap norte 2") ok(d < 10, g + ": a " + d.toFixed(1) + "° (sin explicar)");
+    else if (g === "Sierra del Carmen 2") ok(Math.max(b.valores[0], -b.valores[2]) < 0.1, g + ": sentidos opuestos, la media casi se anula");
+    else { ok(d <= 0.5 && b.valores[0] > 0.25, g + ": T medio a " + d.toFixed(2) + "°"); cerca++; }
+  });
+  ok(cerca === 7, "siete grupos coinciden");
+})();
+
 seccion("ejemplo sintético de la página");
 (function () {
   var r = S.invertir(Da.leerFallas(Ej.fallasSinteticas(), "dd", "tp").items, {});
