@@ -246,6 +246,19 @@ seccion("Tymbaki y Arroyo Montado contra Angelier (1990, tabla 1, inversión dir
     var d = S.invertir(F, { B: 0, Bdirecta: 0 }).directa;
     q[1].forEach(function (e, k) { var a = G.anguloEjes(d.ejes[k], G.lineaAVector(e[0], e[1])); ok(a < 12, q[0] + ": σ" + (k + 1) + " de la página a " + a.toFixed(1) + "° del publicado"); console.log("  " + q[0] + " σ" + (k + 1) + ": página a " + a.toFixed(1) + "° del publicado"); });
   });
+  // Ángulo entre la estría medida y la calculada, falla por falla (Angelier, 1990, columna ANG de la inversión directa).
+  var ANG = {AVB: [3, 3, 6, 16, 3, 15, 3, 16, 0, 4, 12, 0, 1, 14, 5, 25, 7, 6, 1, 9, 8, 0, 8, 3, 17, 12, 6, 178, 15, 12, 11, 7, 0], TYM: [22, 5, 1, 4, 0, 9, 1, 1, 22, 4, 11, 7, 4, 19, 4, 16, 2, 1, 21, 12, 0, 11, 62, 3, 4, 19, 22, 31, 7, 14, 25, 8, 24, 20, 14, 6, 5, 24], MD1: [70, 29, 0, 4, 31, 19, 12, 0, 16, 35, 20, 1, 35, 53, 1, 6, 9, 5, 40, 11], KAM: [59, 61, 41, 37, 6, 4, 18, 46, 12, 19, 47, 40, 35, 50, 18, 23, 1, 9, 7, 22, 22, 29, 4, 8, 6, 2, 34, 17, 10, 5, 8, 16, 23, 0, 11, 49, 12, 11, 1, 3, 20, 1, 13, 53, 30, 0, 12, 14, 6, 11]};
+  Object.keys(ANG).forEach(function (k) {
+    var F = Da.leerFallas(Ej.ANGELIER[k].texto, "dd", "tp").items, r = invd(F), n = F.length, mio = F.map(function (f) { var t = tau(r.T, f.n); return Math.acos(Math.max(-1, Math.min(1, -G.dot(t, f.s) / Math.hypot.apply(null, t)))) / G.RAD; });
+    function media(v) { return v.reduce(function (a, b) { return a + b; }, 0) / v.length; }
+    ok(n === ANG[k].length, k + ": mismas fallas que el artículo");
+    cerca(media(mio), media(ANG[k]), 2.5, k + ": desajuste medio publicado");
+    var dif = mio.map(function (v, i) { return Math.abs(v - ANG[k][i]); });
+    ok(media(dif) < 5, k + ": diferencia media por falla de " + media(dif).toFixed(1) + "°");
+    console.log("  " + k + ": desajuste medio " + media(mio).toFixed(1) + "° contra " + media(ANG[k]).toFixed(1) + "° publicado; por falla difiere " + media(dif).toFixed(1) + "° en promedio y " + Math.max.apply(null, dif).toFixed(1) + "° como máximo");
+  });
+  var kam = S.invertir(Da.leerFallas(Ej.ANGELIER.KAM.texto, "dd", "tp").items, { B: 0, Bdirecta: 0 }).directa;
+  cerca(kam.desajusteMedio, 19.0, 0.5, "Kamogawa: la búsqueda de la página ajusta igual que la exploración 4D publicada");
 })();
 
 seccion("remuestreo con ruido");

@@ -42,10 +42,11 @@ node tests/pruebas.js      # 417 pruebas, menos de 1 s (Node 18+)
 - Los conos del 95 % contuvieron el eje verdadero en el 92–94 % de 3600 poblaciones sintéticas (hasta 88 % en el peor caso, con pocas fallas y Φ cerca de 0): `node tests/cobertura.js`, unos 9 minutos.
 - La inversión de Michael coincide con una implementación independiente en numpy (`tests/python/michael_numpy.py`, escrita desde las ecuaciones de Vavryčuk, 2014) para los cuatro conjuntos de Angelier (1990).
 - En Agia Varvara (33 fallas) la búsqueda directa da σ1 074/73, σ2 240/17, σ3 331/04, Φ = 0,29 y desajuste medio de 7,1°. Angelier (1990, tabla 2, exploración 4-D) publicó 073/73, 240/17, 331/04, 0,30 y 7°.
-- En Tymbaki (38 fallas) y Arroyo Montado (20), la inversión directa de Angelier (1990), escrita aparte en las pruebas, reproduce los ejes publicados en su tabla 1 a menos de 3° y Φ a menos de 0,03. La búsqueda de la página, que minimiza el ángulo, queda a entre 5 y 11° de esos ejes.
+- En Tymbaki (38 fallas) y Arroyo Montado (20), la inversión directa de Angelier (1990), escrita aparte en las pruebas, da los ejes de su tabla 1 con diferencias de 0 a 2° y Φ a menos de 0,03. La búsqueda de la página, que minimiza el ángulo, queda a entre 3 y 10° de esos ejes.
+- Falla por falla, el desajuste medio de los cuatro sitios repite el publicado: 13,2° contra 12,9°, 13,2° contra 12,2°, 22,0° contra 19,9° y 19,7° contra 19,7° (Kamogawa).
 - SHmax comparado con una búsqueda numérica del máximo esfuerzo horizontal.
 
-**No verificado:** el resultado de Kamogawa no se comparó con el que publicó Angelier (1990); los valores de los otros tres sitios salen de extractos del artículo. Los datos vienen del paquete de R structr y su sentido de movimiento se interpreta como «el techo se mueve hacia la dirección escrita». Tampoco se comparó con Win-Tensor, FaultKin ni STRESSINVERSE.
+**Datos corregidos:** los ejemplos vienen del paquete de R structr, con nueve fallas mal transcritas (siete en Kamogawa) que se corrigieron con los estimadores que publica el artículo para cada falla. **No verificado:** los ejes publicados de Kamogawa y la comparación con Win-Tensor o FaultKin.
 
 ## Archivos
 
