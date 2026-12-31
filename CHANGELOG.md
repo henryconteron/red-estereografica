@@ -2,7 +2,7 @@
 
 Lo más reciente va primero. En negrita, lo que puede cambiar un resultado anterior.
 
-## Sin publicar
+## 2026-12-30
 
 - **Los ejemplos de Angelier (1990) tenían nueve fallas mal transcritas** en la fuente digital: siete en Kamogawa, una en Tymbaki y una en Arroyo Montado. En Kamogawa el desajuste medio pasa de 29.4° a 19.0°, igual al publicado. En los otros dos los ejes cambian hasta 2°. Si guardaste un trabajo con esos ejemplos, vuelve a cargarlos. Tus datos no se ven afectados.
 - Comparado con FaultKin 8 en 303 fallas publicadas: los ejes P y T son los mismos. Aviso nuevo cuando los ejes medios casi se anulan, porque hay fallas de sentidos opuestos.
